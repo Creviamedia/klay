@@ -12,45 +12,6 @@ error_reporting(E_ALL);
 
 require_once __DIR__ . '/bootstrap.php';
 
-function enforceLeadRateLimit($ip) {
-    $window = 15 * 60;
-    $maxRequests = 20;
-    $now = time();
-    $file = sys_get_temp_dir() . '/klay_leads_rate_' . md5($ip) . '.json';
-
-    $fp = @fopen($file, 'c+');
-    if (!$fp) {
-        return ['limited' => false, 'retryAfter' => 0];
-    }
-
-    $result = ['limited' => false, 'retryAfter' => 0];
-    if (flock($fp, LOCK_EX)) {
-        $raw = stream_get_contents($fp);
-        $decoded = json_decode((string)$raw, true);
-        $timestamps = [];
-        if (is_array($decoded)) {
-            $timestamps = array_values(array_filter($decoded, function ($t) use ($now, $window) {
-                return is_int($t) && ($now - $t) < $window;
-            }));
-        }
-
-        if (count($timestamps) >= $maxRequests) {
-            $oldest = min($timestamps);
-            $retryAfter = max(1, ($oldest + $window) - $now);
-            $result = ['limited' => true, 'retryAfter' => $retryAfter];
-        } else {
-            $timestamps[] = $now;
-            ftruncate($fp, 0);
-            rewind($fp);
-            fwrite($fp, json_encode($timestamps));
-            fflush($fp);
-        }
-        flock($fp, LOCK_UN);
-    }
-    fclose($fp);
-    return $result;
-}
-
 $secrets = klayLoadSecrets();
 klayApplyCors(
     $secrets,
@@ -67,9 +28,15 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     exit;
 }
 
-// File-backed per-IP sliding-window rate limit (20 requests / 15 min)
+// File-backed per-IP sliding-window rate limit from shared contract
 $clientIp = klayResolveClientIp();
-$rateLimit = enforceLeadRateLimit($clientIp);
+$leadLimit = klayGetContractLimit('leadRateLimit', ['windowSeconds' => 900, 'maxAttempts' => 20]);
+$rateLimit = klayEnforceSlidingRateLimit(
+    'klay_leads_rate',
+    $clientIp,
+    (int)($leadLimit['windowSeconds'] ?? 900),
+    (int)($leadLimit['maxAttempts'] ?? 20)
+);
 if ($rateLimit['limited']) {
     header('Retry-After: ' . (int)$rateLimit['retryAfter']);
     http_response_code(429);
@@ -83,7 +50,8 @@ if ($rateLimit['limited']) {
 
 // Read raw JSON body
 $rawBody = file_get_contents('php://input');
-if (strlen((string)$rawBody) > 32768) {
+$maxBodyBytes = (int)klayGetContractLimit('maxBodyBytes', 32768);
+if (strlen((string)$rawBody) > $maxBodyBytes) {
     http_response_code(413);
     echo json_encode(['success' => false, 'error' => 'Payload too large']);
     exit;

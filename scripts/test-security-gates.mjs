@@ -184,6 +184,53 @@ try {
     );
   }
 
+  // Contract parity checks (public/api/contract.json <-> Node & PHP)
+  const contractPath = path.join(repoRoot, 'public/api/contract.json');
+  const contract = JSON.parse(fs.readFileSync(contractPath, 'utf8'));
+  const netlifyToml = fs.readFileSync(path.join(repoRoot, 'netlify.toml'), 'utf8');
+  assert.deepEqual(
+    admin.API_CONTRACT,
+    contract,
+    'admin-core API_CONTRACT must match contract.json'
+  );
+  assert.deepEqual(
+    admin.VALID_LEAD_STATUSES,
+    contract.leadStatuses,
+    'admin-core VALID_LEAD_STATUSES must match contract.json'
+  );
+  assert.equal(contract.limits.maxBodyBytes, 32768);
+  assert.equal(contract.limits.adminRateLimit.windowSeconds, 900);
+  assert.equal(contract.limits.adminRateLimit.maxAttempts, 5);
+  assert.equal(contract.limits.leadRateLimit.windowSeconds, 900);
+  assert.equal(contract.limits.leadRateLimit.maxAttempts, 20);
+  assert.match(
+    netlifyToml,
+    /included_files\s*=\s*\[.*"public\/api\/contract\.json".*\]/,
+    'netlify.toml must bundle public/api/contract.json for serverless functions'
+  );
+
+  assert.match(bootstrapPhp, /contract\.json/, 'bootstrap.php must load contract.json');
+  assert.match(
+    bootstrapPhp,
+    /flock\(\$fp,\s*LOCK_EX\)/,
+    'bootstrap.php shared rate limiter must lock with flock'
+  );
+  assert.match(
+    bootstrapPhp,
+    /function klayEnforceSlidingRateLimit\(/,
+    'bootstrap.php must provide shared klayEnforceSlidingRateLimit()'
+  );
+  assert.match(
+    bootstrapPhp,
+    /function klayGetLeadStatuses\(/,
+    'bootstrap.php must provide klayGetLeadStatuses()'
+  );
+  assert.match(
+    bootstrapPhp,
+    /function klayGetContractLimit\(/,
+    'bootstrap.php must provide klayGetContractLimit()'
+  );
+
   assert.doesNotMatch(
     leadsPhp,
     /@curl_exec|@curl_close/,
@@ -202,7 +249,16 @@ try {
     /klayResolveClientIp\(\)/,
     'leads.php must resolve IP via klayResolveClientIp()'
   );
-  assert.match(leadsPhp, /flock\(\$fp,\s*LOCK_EX\)/, 'leads.php rate limiter must lock with flock');
+  assert.match(
+    leadsPhp,
+    /klayEnforceSlidingRateLimit\(/,
+    'leads.php must delegate rate limiting to klayEnforceSlidingRateLimit()'
+  );
+  assert.match(
+    leadsPhp,
+    /klayGetContractLimit\('maxBodyBytes'/,
+    'leads.php must read maxBodyBytes from contract'
+  );
   assert.match(
     leadsPhp,
     /WhatsApp Lead/,
@@ -215,13 +271,22 @@ try {
     'leads.php must gate PII/actions behind private ntfy config'
   );
 
-  assert.match(adminPhp, /flock\(\$fp,\s*LOCK_EX\)/, 'admin.php rate limiter must lock with flock');
+  assert.match(
+    adminPhp,
+    /klayEnforceSlidingRateLimit\(/,
+    'admin.php must delegate rate limiting to klayEnforceSlidingRateLimit()'
+  );
+  assert.match(
+    adminPhp,
+    /klayGetContractLimit\('adminRateLimit'/,
+    'admin.php must read adminRateLimit from contract'
+  );
   assert.match(adminPhp, /Retry-After/, 'admin.php must emit Retry-After on 429');
   assert.match(adminPhp, /revoked_tokens/, 'admin.php must enforce revoked_tokens table');
   assert.match(
     adminPhp,
-    /\['New',\s*'Contacted',\s*'Proposal Sent',\s*'Converted',\s*'Archived'\]/,
-    'admin.php must validate PATCH lead status'
+    /klayGetLeadStatuses\(\)/,
+    'admin.php must validate PATCH lead status via klayGetLeadStatuses()'
   );
   assert.match(
     adminPhp,

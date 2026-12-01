@@ -1,0 +1,23 @@
+{
+  "allowedOrigins": [
+    "https://klayconsultants.com",
+    "https://www.klayconsultants.com",
+    "https://uat.klayconsultants.com",
+    "https://staging.klayconsultants.com",
+    "https://klay-consulting-staging.netlify.app",
+    "http://localhost:5173",
+    "http://localhost:3000"
+  ],
+  "leadStatuses": ["New", "Contacted", "Proposal Sent", "Converted", "Archived"],
+  "limits": {
+    "maxBodyBytes": 32768,
+    "adminRateLimit": {
+      "windowSeconds": 900,
+      "maxAttempts": 5
+    },
+    "leadRateLimit": {
+      "windowSeconds": 900,
+      "maxAttempts": 20
+    }
+  }
+}

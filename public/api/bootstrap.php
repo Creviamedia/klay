@@ -110,18 +110,146 @@ function klayResolveClientIp() {
 }
 
 /**
- * Build approved CORS origin allowlist.
+ * Load canonical API contract shared between Hostinger PHP and Node adapters.
+ */
+function klayGetApiContract() {
+    static $contract = null;
+    if ($contract !== null) {
+        return $contract;
+    }
+
+    $defaults = [
+        'allowedOrigins' => [
+            'https://klayconsultants.com',
+            'https://www.klayconsultants.com',
+            'https://uat.klayconsultants.com',
+            'https://staging.klayconsultants.com',
+            'https://klay-consulting-staging.netlify.app',
+            'http://localhost:5173',
+            'http://localhost:3000',
+        ],
+        'leadStatuses' => ['New', 'Contacted', 'Proposal Sent', 'Converted', 'Archived'],
+        'limits' => [
+            'maxBodyBytes' => 32768,
+            'adminRateLimit' => ['windowSeconds' => 900, 'maxAttempts' => 5],
+            'leadRateLimit' => ['windowSeconds' => 900, 'maxAttempts' => 20],
+        ],
+    ];
+
+    $contractFile = __DIR__ . '/contract.json';
+    if (is_file($contractFile) && is_readable($contractFile)) {
+        $decoded = json_decode((string)file_get_contents($contractFile), true);
+        if (is_array($decoded)) {
+            $contract = array_replace_recursive($defaults, $decoded);
+            return $contract;
+        }
+    }
+
+    $contract = $defaults;
+    return $contract;
+}
+
+function klayGetLeadStatuses() {
+    $contract = klayGetApiContract();
+    return $contract['leadStatuses'];
+}
+
+function klayGetContractLimit($name, $default = null) {
+    $contract = klayGetApiContract();
+    return $contract['limits'][$name] ?? $default;
+}
+
+/**
+ * Atomic flock-backed sliding-window rate limiter shared by leads and admin endpoints.
+ */
+function klayEnforceSlidingRateLimit($prefix, $ip, $windowSeconds, $maxAttempts) {
+    $file = sys_get_temp_dir() . '/' . $prefix . '_' . md5($ip) . '.json';
+    $now = time();
+
+    $fp = @fopen($file, 'c+');
+    if (!$fp) {
+        return ['limited' => false, 'reservedTs' => null, 'retryAfter' => 0];
+    }
+
+    $result = ['limited' => false, 'reservedTs' => null, 'retryAfter' => 0];
+    if (flock($fp, LOCK_EX)) {
+        $raw = stream_get_contents($fp);
+        $decoded = json_decode((string)$raw, true);
+        $timestamps = [];
+        if (is_array($decoded)) {
+            $timestamps = array_values(array_filter($decoded, function ($t) use ($now, $windowSeconds) {
+                return is_int($t) && ($now - $t) < $windowSeconds;
+            }));
+        }
+
+        if (count($timestamps) >= $maxAttempts) {
+            $oldest = min($timestamps);
+            $retryAfter = max(1, ($oldest + $windowSeconds) - $now);
+            $result = ['limited' => true, 'reservedTs' => null, 'retryAfter' => $retryAfter];
+        } else {
+            $timestamps[] = $now;
+            ftruncate($fp, 0);
+            rewind($fp);
+            fwrite($fp, json_encode($timestamps));
+            fflush($fp);
+            $result = ['limited' => false, 'reservedTs' => $now, 'retryAfter' => 0];
+        }
+        flock($fp, LOCK_UN);
+    }
+    fclose($fp);
+    return $result;
+}
+
+function klayReleaseRateLimitAttempt($prefix, $ip, $reservedTs) {
+    if ($reservedTs === null) return;
+    $file = sys_get_temp_dir() . '/' . $prefix . '_' . md5($ip) . '.json';
+    $fp = @fopen($file, 'c+');
+    if (!$fp) return;
+
+    if (flock($fp, LOCK_EX)) {
+        $raw = stream_get_contents($fp);
+        $data = json_decode((string)$raw, true);
+        if (is_array($data)) {
+            $removed = false;
+            $updated = [];
+            foreach ($data as $t) {
+                if (!$removed && $t === $reservedTs) {
+                    $removed = true;
+                    continue;
+                }
+                $updated[] = $t;
+            }
+            ftruncate($fp, 0);
+            rewind($fp);
+            fwrite($fp, json_encode($updated));
+            fflush($fp);
+        }
+        flock($fp, LOCK_UN);
+    }
+    fclose($fp);
+}
+
+function klayClearRateLimit($prefix, $ip) {
+    $file = sys_get_temp_dir() . '/' . $prefix . '_' . md5($ip) . '.json';
+    $fp = @fopen($file, 'c+');
+    if ($fp) {
+        if (flock($fp, LOCK_EX)) {
+            ftruncate($fp, 0);
+            rewind($fp);
+            fwrite($fp, '[]');
+            fflush($fp);
+            flock($fp, LOCK_UN);
+        }
+        fclose($fp);
+    }
+}
+
+/**
+ * Build approved CORS origin allowlist from canonical contract.
  */
 function klayGetAllowedOrigins($secrets) {
-    $allowedOrigins = [
-        'https://klayconsultants.com',
-        'https://www.klayconsultants.com',
-        'https://uat.klayconsultants.com',
-        'https://staging.klayconsultants.com',
-        'https://klay-consulting-staging.netlify.app',
-        'http://localhost:5173',
-        'http://localhost:3000',
-    ];
+    $contract = klayGetApiContract();
+    $allowedOrigins = $contract['allowedOrigins'];
     $configuredSiteUrl = klayGetSecret($secrets, ['SITE_URL', 'VITE_SITE_URL']);
     if ($configuredSiteUrl) {
         $parsedSite = parse_url($configuredSiteUrl);

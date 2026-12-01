@@ -39,10 +39,50 @@ function safeCreateLibsqlClient(config) {
   }
 }
 
+function loadApiContract() {
+  const defaults = {
+    allowedOrigins: [
+      'https://klayconsultants.com',
+      'https://www.klayconsultants.com',
+      'https://uat.klayconsultants.com',
+      'https://staging.klayconsultants.com',
+      'https://klay-consulting-staging.netlify.app',
+      'http://localhost:5173',
+      'http://localhost:3000',
+    ],
+    leadStatuses: ['New', 'Contacted', 'Proposal Sent', 'Converted', 'Archived'],
+    limits: {
+      maxBodyBytes: 32768,
+      adminRateLimit: { windowSeconds: 900, maxAttempts: 5 },
+      leadRateLimit: { windowSeconds: 900, maxAttempts: 20 },
+    },
+  };
+  try {
+    const contractPath = path.resolve(__dirname, '../../public/api/contract.json');
+    if (fs.existsSync(contractPath)) {
+      const parsed = JSON.parse(fs.readFileSync(contractPath, 'utf8'));
+      return {
+        allowedOrigins: Array.isArray(parsed.allowedOrigins)
+          ? parsed.allowedOrigins
+          : defaults.allowedOrigins,
+        leadStatuses: Array.isArray(parsed.leadStatuses)
+          ? parsed.leadStatuses
+          : defaults.leadStatuses,
+        limits: { ...defaults.limits, ...(parsed.limits || {}) },
+      };
+    }
+  } catch {
+    // Fallback to embedded defaults if contract file is omitted in isolated bundles
+  }
+  return defaults;
+}
+
+const API_CONTRACT = loadApiContract();
+const VALID_LEAD_STATUSES = API_CONTRACT.leadStatuses;
 const SALT_ROUNDS = 10;
 const REVOKED_DEVELOPMENT_PASSWORD = 'KlayAdmin2026!Dev';
-const RATE_LIMIT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
-const MAX_FAILED_ATTEMPTS = 5;
+const RATE_LIMIT_WINDOW_MS = (API_CONTRACT.limits.adminRateLimit?.windowSeconds ?? 900) * 1000;
+const MAX_FAILED_ATTEMPTS = API_CONTRACT.limits.adminRateLimit?.maxAttempts ?? 5;
 
 // In-memory sliding-window rate limiting map: ip -> { timestamps: number[] }
 const loginAttempts = new Map();
@@ -984,14 +1024,12 @@ function handleGetLeads(filters = {}, options = {}) {
  * Disk fallback for handlePatchLead
  */
 function handlePatchLeadDisk(id, updates = {}, options = {}) {
-  const VALID_STATUSES = ['New', 'Contacted', 'Proposal Sent', 'Converted', 'Archived'];
-
-  if (!updates || !updates.status || !VALID_STATUSES.includes(updates.status)) {
+  if (!updates || !updates.status || !VALID_LEAD_STATUSES.includes(updates.status)) {
     return {
       statusCode: 400,
       headers: { 'Content-Type': 'application/json' },
       body: {
-        error: 'Invalid status: must be one of New, Contacted, Proposal Sent, Converted, Archived',
+        error: `Invalid status: must be one of ${VALID_LEAD_STATUSES.join(', ')}`,
       },
     };
   }
@@ -1035,13 +1073,12 @@ function handlePatchLeadDisk(id, updates = {}, options = {}) {
  * Async Turso lead status patch using @libsql/client
  */
 async function handlePatchLeadTurso(id, updates = {}, options = {}) {
-  const VALID_STATUSES = ['New', 'Contacted', 'Proposal Sent', 'Converted', 'Archived'];
-  if (!updates || !updates.status || !VALID_STATUSES.includes(updates.status)) {
+  if (!updates || !updates.status || !VALID_LEAD_STATUSES.includes(updates.status)) {
     return {
       statusCode: 400,
       headers: { 'Content-Type': 'application/json' },
       body: {
-        error: 'Invalid status: must be one of New, Contacted, Proposal Sent, Converted, Archived',
+        error: `Invalid status: must be one of ${VALID_LEAD_STATUSES.join(', ')}`,
       },
     };
   }
@@ -1092,14 +1129,12 @@ async function handlePatchLeadTurso(id, updates = {}, options = {}) {
  * Handle PATCH /api/admin/leads/:id
  */
 function handlePatchLead(id, updates = {}, options = {}) {
-  const VALID_STATUSES = ['New', 'Contacted', 'Proposal Sent', 'Converted', 'Archived'];
-
-  if (!updates || !updates.status || !VALID_STATUSES.includes(updates.status)) {
+  if (!updates || !updates.status || !VALID_LEAD_STATUSES.includes(updates.status)) {
     return {
       statusCode: 400,
       headers: { 'Content-Type': 'application/json' },
       body: {
-        error: 'Invalid status: must be one of New, Contacted, Proposal Sent, Converted, Archived',
+        error: `Invalid status: must be one of ${VALID_LEAD_STATUSES.join(', ')}`,
       },
     };
   }
@@ -1665,6 +1700,8 @@ function handleDeleteBlog(slug, options = {}) {
 
 module.exports = {
   // Constants
+  API_CONTRACT,
+  VALID_LEAD_STATUSES,
   REVOKED_DEVELOPMENT_PASSWORD,
   RATE_LIMIT_WINDOW_MS,
   MAX_FAILED_ATTEMPTS,

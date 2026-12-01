@@ -12,6 +12,7 @@
  */
 
 const {
+  API_CONTRACT,
   resolveClientIp,
   requireAdminAuth,
   handleAdminLogin,
@@ -23,10 +24,7 @@ const {
   handleDeleteBlog,
 } = require('./admin-core.cjs');
 
-const ALLOWED_ADMIN_ORIGINS = new Set([
-  'https://klay-consulting-staging.netlify.app',
-  'https://klayconsultants.com',
-]);
+const ALLOWED_ADMIN_ORIGINS = new Set(API_CONTRACT.allowedOrigins);
 
 function getCorsHeaders(event) {
   const origin = event?.headers?.origin || event?.headers?.Origin || '';
