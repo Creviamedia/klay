@@ -2,6 +2,7 @@ import React from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from './App';
 import { initSentry } from './lib/sentry';
+import { registerKlayWebMcpTools } from './lib/webmcp';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import './styles/globals.css';
 // These page stylesheets are fully scoped (.contact-page / .cost-page). They are bundled with the
@@ -30,5 +31,6 @@ if (rootElement.dataset.prerendered === 'true') {
   createRoot(rootElement).render(app);
 }
 
-// Initialize Sentry monitoring (deferred asynchronously to idle/post-load)
+// Register WebMCP browser agent tools and initialize deferred Sentry monitoring
+registerKlayWebMcpTools();
 initSentry();

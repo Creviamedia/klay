@@ -54,7 +54,7 @@ const ROBOTS_NOINDEX =
   process.env.VITE_ENABLE_ROBOTS_INDEX === 'false' || CANONICAL_HOST !== 'klayconsultants.com';
 const ROBOTS_TXT = ROBOTS_NOINDEX
   ? 'User-agent: *\nDisallow: /\n'
-  : `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`;
+  : `User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE_ORIGIN}/sitemap.xml\n`;
 // Client-side aliases (see src/App.tsx and routeAliases in src/lib/routes.ts) that have no prerendered
 // page of their own. A direct request gets a 301 to the canonical page instead of the 404 page.
 const ROUTE_ALIASES = ['/business-setup', '/contact', '/golden-visa-dubai'];
@@ -480,6 +480,7 @@ function buildHtaccess(redirects) {
     'ErrorDocument 404 /404.html',
     '',
     '<IfModule mod_mime.c>',
+    '  AddType application/json .json',
     '  AddType application/manifest+json .webmanifest',
     '  AddType image/webp .webp',
     '  AddType image/avif .avif',
@@ -524,12 +525,20 @@ function buildHtaccess(redirects) {
     '  # Sovereign Lead, Health & Admin Conduit APIs',
     '  RewriteRule ^/?api/health/?$ /api/health.php [L]',
     '  RewriteRule ^/?api/leads/?$ /api/leads.php [L]',
+    '  RewriteRule ^/?api/mcp/?$ /api/mcp.php [L]',
     '  RewriteCond %{REQUEST_URI} !^/api/admin\\.php$',
     '  RewriteRule ^/?api/admin(?:/(.*))?$ /api/admin.php [QSA,L]',
     '',
+    '  # Agent content negotiation: serve Markdown when client requests Accept: text/markdown.',
+    '  RewriteCond %{HTTP:Accept} text/markdown [NC]',
+    '  RewriteCond %{REQUEST_URI} !^/api/',
+    '  RewriteCond %{REQUEST_URI} !^/\\.well-known/',
+    '  RewriteCond %{REQUEST_URI} !\\.(?:css|js|mjs|json|xml|txt|webp|avif|png|jpe?g|svg|ico|woff2?|mp4)$ [NC]',
+    '  RewriteRule ^(.*)$ /api/markdown.php?path=/$1 [QSA,L]',
+    '',
     '  # Old WordPress endpoints: 410 Gone (this site has no PHP, no wp-admin and no REST API).',
     '  RewriteRule ^/?(?:wp-admin|wp-includes|wp-json)(?:/|$) - [G,L]',
-    '  RewriteCond %{REQUEST_URI} !^/api/(?:leads|admin|health)\\.php$',
+    '  RewriteCond %{REQUEST_URI} !^/api/(?:leads|admin|health|markdown|mcp)\\.php$',
     '  RewriteRule \\.php$ - [G,L]',
     '',
     '  # Moved pages, renamed articles and legacy image URLs (from src/content/blog/posts.ts,',
@@ -554,6 +563,10 @@ function buildHtaccess(redirects) {
     '  # are set by the .htaccess file inside each folder.',
     '  <FilesMatch "\\.html$">',
     `    Header set Cache-Control "${CACHE.html}"`,
+    '    Header append Vary "Accept"',
+    '  </FilesMatch>',
+    '  <FilesMatch "^llms\\.txt$">',
+    '    Header set Content-Type "text/plain; charset=utf-8"',
     '  </FilesMatch>',
     '  <FilesMatch "^(?:sitemap[^/]*\\.xml|robots\\.txt|llms\\.txt)$">',
     `    Header set Cache-Control "${CACHE.short}"`,
@@ -581,6 +594,12 @@ function buildHtaccess(redirects) {
 function writeDistHtaccess(targetDir = distDir) {
   const rootFile = path.join(targetDir, '.htaccess');
   if (!fs.existsSync(rootFile)) fs.copyFileSync(path.join(publicDir, '.htaccess'), rootFile);
+  const srcCard = path.join(publicDir, '.well-known', 'mcp', 'server-card.json');
+  const dstCard = path.join(targetDir, '.well-known', 'mcp', 'server-card.json');
+  if (fs.existsSync(srcCard) && !fs.existsSync(dstCard)) {
+    fs.mkdirSync(path.dirname(dstCard), { recursive: true });
+    fs.copyFileSync(srcCard, dstCard);
+  }
   const written = ['.htaccess'];
   for (const [folder, cacheControl] of Object.entries(HTACCESS_FOLDER_CACHE)) {
     const folderPath = path.join(targetDir, folder);
@@ -1075,11 +1094,25 @@ function validateBuild() {
   const validRobots = ROBOTS_NOINDEX
     ? robots.includes('User-agent: *') && robots.includes('Disallow: /')
     : robots.includes('User-agent: *') &&
+      robots.includes('Content-Signal:') &&
       robots.includes('Allow: /') &&
       robots.includes('Disallow: /api/') &&
       robots.includes(`Sitemap: ${SITE_ORIGIN}/sitemap.xml`);
   if (!validRobots) {
     errors.push('robots.txt does not match the expected crawl policy');
+  }
+  const cardFile = path.join(distDir, '.well-known', 'mcp', 'server-card.json');
+  if (!fs.existsSync(cardFile)) {
+    errors.push('Missing dist/.well-known/mcp/server-card.json');
+  } else {
+    try {
+      const card = JSON.parse(fs.readFileSync(cardFile, 'utf8'));
+      if (!card.name || !card.version || !card.endpoint || !card.capabilities) {
+        errors.push('MCP server-card.json is missing required SEP-1649 fields');
+      }
+    } catch {
+      errors.push('MCP server-card.json is invalid JSON');
+    }
   }
   if (warnings.length)
     console.warn(`SEO warnings:\n${warnings.map((warning) => `- ${warning}`).join('\n')}`);

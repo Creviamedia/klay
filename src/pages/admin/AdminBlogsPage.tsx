@@ -853,9 +853,9 @@ export function AdminBlogsPage() {
               </div>
 
               {/* Title */}
-              <h1 className="font-heading text-2xl sm:text-3xl font-semibold tracking-tight text-[#0C2D48] leading-tight mb-4">
+              <h2 className="font-heading text-2xl sm:text-3xl font-semibold tracking-tight text-[#0C2D48] leading-tight mb-4">
                 {title || 'Untitled Sovereign Briefing'}
-              </h1>
+              </h2>
 
               {/* Author Credential Chip */}
               <div className="flex items-center gap-3 mb-6">

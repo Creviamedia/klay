@@ -163,6 +163,42 @@ app.get('/api/health', (_request, response) => {
   response.json({ status: 'ok', environment: process.env.VITE_ENVIRONMENT || 'production' });
 });
 
+app.all('/api/mcp', (request, response) => {
+  if (request.method === 'OPTIONS') return response.status(204).end();
+  const cardPath = path.join(__dirname, 'public', '.well-known', 'mcp', 'server-card.json');
+  const card = fs.existsSync(cardPath) ? JSON.parse(fs.readFileSync(cardPath, 'utf8')) : {};
+  if (request.method === 'GET') {
+    return response.json({
+      name: card.name || 'klay-consultants-mcp',
+      version: card.version || '1.0.0',
+      protocolVersion: card.protocolVersion || '2025-03-26',
+      capabilities: card.capabilities || { tools: {}, resources: {} },
+      tools: card.tools || [],
+    });
+  }
+  const { id = null, method } = request.body || {};
+  if (method === 'initialize') {
+    return response.json({
+      jsonrpc: '2.0',
+      id,
+      result: {
+        protocolVersion: card.protocolVersion || '2025-03-26',
+        serverInfo: card.serverInfo || { name: 'klay-consultants-mcp', version: '1.0.0' },
+        capabilities: card.capabilities || { tools: {}, resources: {} },
+      },
+    });
+  }
+  if (method === 'tools/list') {
+    return response.json({ jsonrpc: '2.0', id, result: { tools: card.tools || [] } });
+  }
+  if (method === 'ping') return response.json({ jsonrpc: '2.0', id, result: {} });
+  return response.json({
+    jsonrpc: '2.0',
+    id,
+    error: { code: -32601, message: 'Method not found' },
+  });
+});
+
 const { processIntakeLead } = require('./netlify/functions/lead-intake-core.cjs');
 
 app.post('/api/leads', async (request, response) => {
@@ -270,6 +306,44 @@ if (hasBuild) {
   app.use((request, response, next) =>
     NETLIFY_CONFIG_PATHS.has(request.path) ? sendNotFound(request, response, next) : next()
   );
+  app.use((request, response, next) => {
+    const accept = String(request.headers.accept || '');
+    if (
+      (request.method !== 'GET' && request.method !== 'HEAD') ||
+      !/\btext\/markdown\b/i.test(accept) ||
+      request.path.startsWith('/api/') ||
+      request.path.startsWith('/.well-known/')
+    ) {
+      return next();
+    }
+    const clean = request.path.replace(/^\/+|\/+$/g, '');
+    const targetHtml = clean
+      ? path.join(distPath, clean, 'index.html')
+      : path.join(distPath, 'index.html');
+    const resolved = path.resolve(targetHtml);
+    if (!resolved.startsWith(distPath + path.sep) || !fs.existsSync(resolved)) {
+      return response.status(404).type('text/markdown; charset=utf-8').send('# Page Not Found\n');
+    }
+    const html = fs.readFileSync(resolved, 'utf8');
+    const title = (html.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || 'Klay Consultants').trim();
+    const mainMatch = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
+    const bodyText = (mainMatch ? mainMatch[1] : html)
+      .replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/gi, '')
+      .replace(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi, '\n# $1\n')
+      .replace(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi, '\n## $1\n')
+      .replace(/<h3\b[^>]*>([\s\S]*?)<\/h3>/gi, '\n### $1\n')
+      .replace(/<li\b[^>]*>([\s\S]*?)<\/li>/gi, '\n- $1')
+      .replace(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, '[$2]($1)')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/[ \t]+/g, ' ')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+    response.setHeader('Vary', 'Accept');
+    return response
+      .status(200)
+      .type('text/markdown; charset=utf-8')
+      .send(`---\ntitle: "${title.replace(/"/g, '\\"')}"\n---\n\n${bodyText}\n`);
+  });
   app.use(
     express.static(distPath, {
       index: 'index.html',

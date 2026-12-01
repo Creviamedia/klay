@@ -288,7 +288,7 @@ export function getPrerenderRoutes(): PublicSeoRoute[] {
 
 export function organizationSchema() {
   return {
-    '@type': ['ProfessionalService', 'LegalService', 'LocalBusiness'],
+    '@type': ['Organization', 'LegalService', 'LocalBusiness', 'ProfessionalService'],
     '@id': `${SITE_ORIGIN}/#organization`,
     name: COMPANY.name,
     url: `${SITE_ORIGIN}/`,
