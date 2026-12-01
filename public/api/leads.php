@@ -15,7 +15,8 @@ $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 $allowedOrigins = [
     'https://klayconsultants.com',
     'https://www.klayconsultants.com',
-    'https://klay-consulting-staging.netlify.app',
+    'https://uat.klayconsultants.com',
+    'https://staging.klayconsultants.com',
     'http://localhost:5173',
     'http://localhost:3000'
 ];

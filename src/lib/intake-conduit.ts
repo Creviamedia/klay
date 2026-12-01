@@ -80,7 +80,7 @@ export function validateIntakePayload(payload: RawIntakePayload): {
   return { isValid: true };
 }
 
-export const BACKUP_LEAD_ENDPOINT = 'https://klay-consulting-staging.netlify.app/api/leads';
+export const BACKUP_LEAD_ENDPOINT = '/api/leads.php';
 const STORAGE_KEY = 'klay_pending_intakes';
 
 export function getCandidateEndpoints(customEndpoint?: string): string[] {

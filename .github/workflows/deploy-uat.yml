@@ -1,0 +1,40 @@
+name: Deploy UAT to Hostinger
+
+on:
+  push:
+    branches: [uat]
+  workflow_dispatch:
+
+jobs:
+  deploy-uat:
+    name: Build & Deploy UAT Bundle
+    runs-on: ubuntu-latest
+    environment: uat
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: UAT Build & SSG (noindex)
+        run: npm run build:uat
+
+      - name: Deploy to Hostinger UAT with verified FTPS
+        env:
+          HOSTINGER_SFTP_HOST: ${{ secrets.HOSTINGER_SFTP_HOST }}
+          HOSTINGER_SFTP_USER: ${{ secrets.HOSTINGER_SFTP_USER }}
+          HOSTINGER_SFTP_PASSWORD: ${{ secrets.HOSTINGER_SFTP_PASSWORD }}
+          HOSTINGER_FTP_TLS_SERVERNAME: ${{ vars.HOSTINGER_FTP_TLS_SERVERNAME || 'hstgr.io' }}
+          HOSTINGER_REMOTE_DIR: /public_html/uat
+        run: |
+          node --test scripts/test-deploy-ftp.mjs
+          node scripts/deploy-ftp.mjs --check
+          node scripts/deploy-ftp.mjs

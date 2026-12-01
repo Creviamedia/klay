@@ -197,10 +197,11 @@ try {
       'name="description"',
       `<meta name="description" content="${escapeHtml(seo.description)}" />`
     );
+    const disableIndexing = process.env.VITE_ENABLE_ROBOTS_INDEX === 'false';
     html = replaceMeta(
       html,
       'name="robots"',
-      `<meta name="robots" content="${seo.noindex ? 'noindex,follow' : 'index,follow'}" />`
+      `<meta name="robots" content="${disableIndexing ? 'noindex,nofollow' : seo.noindex ? 'noindex,follow' : 'index,follow'}" />`
     );
     html = replaceMeta(
       html,
