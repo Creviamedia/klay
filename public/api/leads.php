@@ -257,41 +257,144 @@ if (function_exists('curl_init')) {
     }
 }
 
-// Tier 3: Private ntfy Push Alert (strips PII, reference only)
+// Tier 3: ntfy Push Alert (full lead details + WhatsApp/Call actions when private topic is configured)
 if (function_exists('curl_init')) {
-    $ntfyEndpoint = null;
+    $ntfyOrigin = null;
+    $ntfyTopicName = null;
+    $isPrivateNtfy = false;
+
     $ntfyTopicUrl = klayGetSecret($secrets, ['NTFY_TOPIC_URL', 'ntfyTopicUrl']);
     if ($ntfyTopicUrl !== null) {
         $parsedNtfy = parse_url($ntfyTopicUrl);
-        if (!empty($parsedNtfy['scheme']) && strtolower($parsedNtfy['scheme']) === 'https' && !empty($parsedNtfy['host'])) {
-            $ntfyEndpoint = $ntfyTopicUrl;
+        $segments = array_values(array_filter(explode('/', trim((string)($parsedNtfy['path'] ?? ''), '/'))));
+        if (
+            !empty($parsedNtfy['scheme']) &&
+            strtolower($parsedNtfy['scheme']) === 'https' &&
+            !empty($parsedNtfy['host']) &&
+            count($segments) === 1
+        ) {
+            $ntfyOrigin = 'https://' . $parsedNtfy['host'] . (isset($parsedNtfy['port']) ? ':' . (int)$parsedNtfy['port'] : '');
+            $ntfyTopicName = $segments[0];
+            $isPrivateNtfy = true;
         } else {
-            error_log("[Klay ntfy] Invalid NTFY_TOPIC_URL scheme/host; skipping alert for ref {$refNum}");
+            error_log("[Klay ntfy] Invalid NTFY_TOPIC_URL scheme/host/topic; skipping alert for ref {$refNum}");
         }
     } else {
         $ntfyTopic = klayGetSecret($secrets, ['NTFY_LEAD_TOPIC', 'ntfyLeadTopic', 'ntfyTopic']);
-        if ($ntfyTopic === null) {
-            // shortcut: fallback kept until hostinger klay-secrets.php is uploaded, remove after rotation
-            $ntfyTopic = 'klay_leads_2026';
-        }
-        if (stripos($ntfyTopic, 'https://') === 0) {
-            $ntfyEndpoint = $ntfyTopic;
+        if ($ntfyTopic !== null) {
+            $isPrivateNtfy = true;
+            if (stripos($ntfyTopic, 'https://') === 0) {
+                $parsedNtfy = parse_url($ntfyTopic);
+                $segments = array_values(array_filter(explode('/', trim((string)($parsedNtfy['path'] ?? ''), '/'))));
+                if (!empty($parsedNtfy['host']) && count($segments) === 1) {
+                    $ntfyOrigin = 'https://' . $parsedNtfy['host'] . (isset($parsedNtfy['port']) ? ':' . (int)$parsedNtfy['port'] : '');
+                    $ntfyTopicName = $segments[0];
+                }
+            } else {
+                $ntfyOrigin = 'https://ntfy.sh';
+                $ntfyTopicName = ltrim($ntfyTopic, '/');
+            }
         } else {
-            $ntfyEndpoint = 'https://ntfy.sh/' . rawurlencode(ltrim($ntfyTopic, '/'));
+            // shortcut: fallback kept until hostinger klay-secrets.php is uploaded, remove after rotation
+            $ntfyOrigin = 'https://ntfy.sh';
+            $ntfyTopicName = 'klay_leads_2026';
         }
     }
 
-    if ($ntfyEndpoint !== null) {
+    if ($ntfyOrigin !== null && $ntfyTopicName !== null && $ntfyTopicName !== '') {
+        if ($isPrivateNtfy) {
+            $cleanDigits = preg_replace('/\D+/', '', $phone);
+            if (strpos($cleanDigits, '05') === 0) {
+                $cleanDigits = '971' . substr($cleanDigits, 1);
+            } elseif (strpos($cleanDigits, '9710') === 0) {
+                $cleanDigits = '971' . substr($cleanDigits, 4);
+            }
+
+            $cleanTel = preg_replace('/[^\d+]/', '', $phone);
+            if (strpos($cleanTel, '05') === 0) {
+                $cleanTel = '+971' . substr($cleanTel, 1);
+            } elseif ($cleanTel !== '' && $cleanTel[0] !== '+' && $cleanDigits !== '') {
+                $cleanTel = '+' . $cleanDigits;
+            }
+
+            $waText = "Hello {$name}, thank you for contacting Klay Consultants regarding your {$jurisdiction} setup. How may our legal desk assist you?";
+            $waUrl = $cleanDigits !== '' ? 'https://wa.me/' . $cleanDigits . '?text=' . rawurlencode($waText) : '';
+            $callUrl = $cleanTel !== '' ? 'tel:' . $cleanTel : '';
+
+            $msgLines = [
+                "🆔 Ref: {$refNum}",
+                "🏛️ {$jurisdiction} · {$activity}",
+            ];
+            if ($budget !== '') {
+                $msgLines[] = "💰 Budget: {$budget}";
+            }
+            if ($timeline !== '') {
+                $msgLines[] = "⏱️ Timeline: {$timeline}";
+            }
+            if ($visaCount > 0) {
+                $msgLines[] = "🛂 Visas: {$visaCount}";
+            }
+            $msgLines[] = "✉️ {$email}";
+            $msgLines[] = "📞 {$phone}";
+            if ($source !== '') {
+                $msgLines[] = "📍 Source: {$source}";
+            }
+            if ($notes !== '') {
+                $msgLines[] = "📝 Notes: {$notes}";
+            }
+
+            $actions = [];
+            if ($waUrl !== '') {
+                $actions[] = [
+                    'action' => 'view',
+                    'label' => '💬 WhatsApp Lead',
+                    'url' => $waUrl,
+                    'clear' => true,
+                ];
+            }
+            if ($callUrl !== '') {
+                $actions[] = [
+                    'action' => 'view',
+                    'label' => '📞 Call Lead',
+                    'url' => $callUrl,
+                    'clear' => true,
+                ];
+            }
+
+            $ntfyPayload = [
+                'topic' => $ntfyTopicName,
+                'title' => "🏛️ New Klay Lead: {$name}",
+                'priority' => 4,
+                'tags' => ['briefcase', 'dubai', 'whatsapp'],
+                'message' => implode("\n", $msgLines),
+            ];
+            if ($waUrl !== '') {
+                $ntfyPayload['click'] = $waUrl;
+            }
+            if (!empty($actions)) {
+                $ntfyPayload['actions'] = $actions;
+            }
+
+            $ntfyEndpoint = $ntfyOrigin;
+            $ntfyBody = json_encode($ntfyPayload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            $ntfyHeaders = ['Content-Type: application/json'];
+        } else {
+            // Public fallback topic keeps PII stripped
+            $ntfyEndpoint = $ntfyOrigin . '/' . rawurlencode($ntfyTopicName);
+            $ntfyBody = "New intake dossier received. Reference: {$refNum}";
+            $ntfyHeaders = [
+                'Title: New Intake Dossier',
+                'Tags: briefcase,incoming_envelope',
+                'Priority: 4'
+            ];
+        }
+
         $ntfyCh = curl_init($ntfyEndpoint);
         if ($ntfyCh !== false) {
             curl_setopt($ntfyCh, CURLOPT_RETURNTRANSFER, true);
             curl_setopt($ntfyCh, CURLOPT_POST, true);
-            curl_setopt($ntfyCh, CURLOPT_POSTFIELDS, "New intake dossier received. Reference: {$refNum}");
-            curl_setopt($ntfyCh, CURLOPT_HTTPHEADER, [
-                'Title: New Intake Dossier',
-                'Tags: briefcase,incoming_envelope',
-                'Priority: 4'
-            ]);
+            curl_setopt($ntfyCh, CURLOPT_POSTFIELDS, $ntfyBody);
+            curl_setopt($ntfyCh, CURLOPT_HTTPHEADER, $ntfyHeaders);
             curl_setopt($ntfyCh, CURLOPT_TIMEOUT, 3);
             $ntfyResponse = curl_exec($ntfyCh);
             $ntfyErrno = curl_errno($ntfyCh);
