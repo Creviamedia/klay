@@ -436,7 +436,13 @@ export function KlayLeadForm({
 
       {/* STATE: IDLE / SUBMITTING / ERROR FORM */}
       {status !== 'success' && (
-        <form onSubmit={handleSubmit} noValidate className="space-y-2.5 sm:space-y-3">
+        <form
+          onSubmit={handleSubmit}
+          noValidate
+          toolname="request_uae_business_consultation"
+          tooldescription="Submit a UAE company setup, Golden Visa, or corporate structuring consultation request to Klay Consultants."
+          className="space-y-2.5 sm:space-y-3"
+        >
           {/* ERROR BANNER */}
           {status === 'error' && errorMessage && (
             <div

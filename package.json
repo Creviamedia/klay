@@ -5,8 +5,8 @@
   "scripts": {
     "dev": "concurrently -k -n frontend,backend \"vite\" \"node server.js\"",
     "build": "npm run seo:generate && tsc --noEmit && vite build && node scripts/prerender.mjs && node scripts/seo.cjs --validate",
-    "build:staging": "npm run seo:generate && tsc --noEmit && vite build --mode staging && node scripts/prerender.mjs && node scripts/seo.cjs --validate",
-    "build:uat": "npm run seo:generate && tsc --noEmit && vite build --mode uat && node scripts/prerender.mjs && node scripts/seo.cjs --validate",
+    "build:staging": "set -a && . ./.env.staging && set +a && npm run seo:generate && tsc --noEmit && vite build --mode staging && node scripts/prerender.mjs && node scripts/seo.cjs --validate",
+    "build:uat": "set -a && . ./.env.uat && set +a && npm run seo:generate && tsc --noEmit && vite build --mode uat && node scripts/prerender.mjs && node scripts/seo.cjs --validate",
     "start": "node server.js --production",
     "start:staging": "PORT=3001 node server.js --production",
     "preview": "npm run build && npm start",

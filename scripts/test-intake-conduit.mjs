@@ -9,6 +9,8 @@ import {
   generateSovereignReference,
   validateIntakePayload,
   submitIntakeDossier,
+  enqueueOfflineIntake,
+  flushPendingIntakes,
 } from '../src/lib/intake-conduit.ts';
 
 console.log('🧪 Starting Intake Dossier Conduit Tests...');
@@ -129,6 +131,42 @@ assert.strictEqual(resOutage.success, true);
 assert.strictEqual(resOutage.isFallback, true);
 assert.match(resOutage.referenceNumber, /^KLAY-2026-\d{4}$/);
 console.log('  ✓ Complete network outage sovereign fallback verified');
+
+// 4e. Offline queue flush failover: /api/leads 500 -> /api/leads.php 201
+const store = new Map();
+const prevWindow = global.window;
+const prevLocalStorage = global.localStorage;
+global.localStorage = {
+  getItem: (k) => (store.has(k) ? store.get(k) : null),
+  setItem: (k, v) => store.set(k, String(v)),
+  removeItem: (k) => store.delete(k),
+};
+global.window = { localStorage: global.localStorage };
+
+enqueueOfflineIntake(
+  { name: 'Queued Lead', email: 'queued@example.com', phone: '+971501112233' },
+  'KLAY-2026-Q001'
+);
+
+const flushCalls = [];
+global.fetch = async (url) => {
+  flushCalls.push(url);
+  if (url === '/api/leads') {
+    return { ok: false, status: 500 };
+  }
+  return { ok: true, status: 201 };
+};
+
+const flushedCount = await flushPendingIntakes();
+assert.strictEqual(flushedCount, 1, 'Queued offline lead must flush via backup endpoint');
+assert.deepStrictEqual(flushCalls, ['/api/leads', '/api/leads.php']);
+assert.strictEqual(global.localStorage.getItem('klay_pending_intakes'), null);
+
+if (prevWindow === undefined) delete global.window;
+else global.window = prevWindow;
+if (prevLocalStorage === undefined) delete global.localStorage;
+else global.localStorage = prevLocalStorage;
+console.log('  ✓ Offline queue flush multi-endpoint failover verified');
 
 // Restore fetch
 global.fetch = originalFetch;

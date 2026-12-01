@@ -1,0 +1,44 @@
+{
+  "name": "klay-consultants-mcp",
+  "version": "1.0.0",
+  "description": "UAE corporate structuring, company formation, Golden Visa, and business advisory MCP server for Klay Consultants.",
+  "endpoint": "https://klayconsultants.com/api/mcp",
+  "transport": "streamable-http",
+  "serverInfo": {
+    "name": "klay-consultants-mcp",
+    "version": "1.0.0"
+  },
+  "protocolVersion": "2025-03-26",
+  "documentationUrl": "https://klayconsultants.com/llms.txt",
+  "capabilities": {
+    "tools": {},
+    "resources": {}
+  },
+  "tools": [
+    {
+      "name": "get_company_info",
+      "description": "Retrieve Klay Consultants corporate address, UAE telephone, email, hours, and core advisory jurisdictions.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "list_services",
+      "description": "List Klay Consultants UAE business setup, Mainland, Free Zone, Offshore, Golden Visa, and banking service URLs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  ],
+  "resources": [
+    {
+      "uri": "https://klayconsultants.com/llms.txt",
+      "name": "Klay Consultants llms.txt Directory",
+      "mimeType": "text/plain"
+    }
+  ]
+}

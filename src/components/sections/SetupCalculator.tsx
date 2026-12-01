@@ -254,7 +254,12 @@ export function SetupCalculator() {
               </div>
             )}
             {!isSubmitted ? (
-              <form onSubmit={handleSubmit} className="space-y-2.5">
+              <form
+                onSubmit={handleSubmit}
+                toolname="estimate_and_request_uae_setup"
+                tooldescription="Estimate UAE company setup cost and request an advisory breakdown from Klay Consultants."
+                className="space-y-2.5"
+              >
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <input
                     type="text"

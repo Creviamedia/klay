@@ -20,7 +20,9 @@ export function Footer({ flushTop = false }: { flushTop?: boolean }) {
   };
 
   return (
-    <footer className={`relative overflow-hidden bg-canvas-dark text-canvas-light border-t border-hairline-dark/30 ${flushTop ? '' : 'mt-16 md:mt-24'}`}>
+    <footer
+      className={`relative overflow-hidden bg-canvas-dark text-canvas-light border-t border-hairline-dark/30 ${flushTop ? '' : 'mt-16 md:mt-24'}`}
+    >
       {/* Ambient Green Horizon Glow Effect */}
       <div
         aria-hidden="true"
@@ -40,11 +42,17 @@ export function Footer({ flushTop = false }: { flushTop?: boolean }) {
               <span className="text-brand-green">Skip The Friction.</span>
             </h2>
             <p className="max-w-2xl text-base md:text-lg text-canvas-light/75 font-normal leading-relaxed mb-8">
-              {COMPANY.tagline}. Institutional commercial structuring, direct government liaison, and 100% foreign ownership—delivered under one accountable point of contact.
+              {COMPANY.tagline}. Institutional commercial structuring, direct government liaison,
+              and 100% foreign ownership—delivered under one accountable point of contact.
             </p>
 
             {/* Quick newsletter / consultation inquiry */}
-            <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3 max-w-lg">
+            <form
+              onSubmit={handleSubscribe}
+              toolname="request_quick_callback"
+              tooldescription="Submit a corporate email address to request UAE business setup advisory from Klay Consultants."
+              className="flex flex-col sm:flex-row gap-3 max-w-lg"
+            >
               <input
                 type="email"
                 required
@@ -82,7 +90,8 @@ export function Footer({ flushTop = false }: { flushTop?: boolean }) {
               Dubai · Abu Dhabi · RAK
             </p>
             <p className="text-xs text-text-muted-light/80 leading-relaxed max-w-xs">
-              Premier corporate setup, residency structuring, and sovereign wealth consulting in the United Arab Emirates.
+              Premier corporate setup, residency structuring, and sovereign wealth consulting in the
+              United Arab Emirates.
             </p>
           </div>
 
@@ -139,7 +148,8 @@ export function Footer({ flushTop = false }: { flushTop?: boolean }) {
               VIP Channels
             </h3>
             <p className="text-xs text-text-muted-light/80 mb-4">
-              Need immediate advisory on license eligibility or Golden Visa requirements? Message directly on WhatsApp:
+              Need immediate advisory on license eligibility or Golden Visa requirements? Message
+              directly on WhatsApp:
             </p>
             <div className="flex items-center gap-3 mb-6">
               <a
@@ -170,7 +180,9 @@ export function Footer({ flushTop = false }: { flushTop?: boolean }) {
 
         {/* Legal Bottom Bar */}
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-8 text-xs text-text-muted-light/70 font-mono">
-          <p>© {new Date().getFullYear()} {COMPANY.name}. All rights reserved.</p>
+          <p>
+            © {new Date().getFullYear()} {COMPANY.name}. All rights reserved.
+          </p>
           <div className="flex items-center gap-6">
             <Link href={ROUTES.privacy} className="hover:text-canvas-light transition-colors">
               Privacy Policy

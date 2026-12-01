@@ -4,7 +4,8 @@ const article: BlogArticle = {
   details: {
     imageTitle: 'UAE Shareholder Agreement Essentials',
     imageCaption: 'Key shareholder agreement terms for UAE founders and business partners.',
-    imageDescription: 'Guide to UAE shareholder agreements covering governance, transfers, exits, valuation, deadlocks and dispute resolution.',
+    imageDescription:
+      'Guide to UAE shareholder agreements covering governance, transfers, exits, valuation, deadlocks and dispute resolution.',
     imageTags: [
       'Shareholder Agreement UAE',
       'UAE Shareholder Rights',
@@ -13,7 +14,8 @@ const article: BlogArticle = {
       'Company Governance',
       'Share Transfer UAE',
     ],
-    metaKeywords: 'shareholder agreement UAE, UAE shareholder agreement, Shareholders agreement Dubai, UAE business partners agreement, Shareholder rights UAE, UAE company governance, Shareholder dispute UAE, Share transfer agreement UAE, UAE company ownership structure, Shareholder exit strategy UAE, UAE business law, Why do UAE companies need a shareholder agreement, What should a UAE shareholder agreement include, Shareholder agreement vs MOA in the UAE, How to resolve shareholder disputes in the UAE, Share transfer and exit clauses in UAE companies, How to handle a 50/50 shareholder deadlock in the UAE, Shareholder agreement for startups in Dubai, How to protect business partners in a UAE company',
+    metaKeywords:
+      'shareholder agreement UAE, UAE shareholder agreement, Shareholders agreement Dubai, UAE business partners agreement, Shareholder rights UAE, UAE company governance, Shareholder dispute UAE, Share transfer agreement UAE, UAE company ownership structure, Shareholder exit strategy UAE, UAE business law, Why do UAE companies need a shareholder agreement, What should a UAE shareholder agreement include, Shareholder agreement vs MOA in the UAE, How to resolve shareholder disputes in the UAE, Share transfer and exit clauses in UAE companies, How to handle a 50/50 shareholder deadlock in the UAE, Shareholder agreement for startups in Dubai, How to protect business partners in a UAE company',
     tags: [
       'Shareholder Agreement UAE',
       'UAE Shareholder Rights',
@@ -30,7 +32,8 @@ const article: BlogArticle = {
   },
   body: {
     kind: 'longform',
-    introduction: 'Starting a business with a co-founder or investor is an important step, but agreeing on the initial business idea is only the beginning. As a company grows, shareholders may disagree about management decisions, profit distribution, additional investment, or the future direction of the business. A well-drafted shareholder agreement helps establish clear expectations before these disagreements become serious problems. For UAE companies with multiple shareholders, a shareholder agreement can provide a practical framework for decision-making, ownership changes, exits, and dispute resolution. Although it is not a universal legal requirement for every company, it can be one of the most valuable documents for founders who want to protect their commercial interests and maintain a stable working relationship.',
+    introduction:
+      'Starting a business with a co-founder or investor is an important step, but agreeing on the initial business idea is only the beginning. As a company grows, shareholders may disagree about management decisions, profit distribution, additional investment, or the future direction of the business. A well-drafted shareholder agreement helps establish clear expectations before these disagreements become serious problems. For UAE companies with multiple shareholders, a shareholder agreement can provide a practical framework for decision-making, ownership changes, exits, and dispute resolution. Although it is not a universal legal requirement for every company, it can be one of the most valuable documents for founders who want to protect their commercial interests and maintain a stable working relationship.',
     sections: [
       {
         heading: 'Shareholder Agreement vs Memorandum of Association: What’s the Difference?',
@@ -191,23 +194,28 @@ const article: BlogArticle = {
     faqs: [
       {
         question: 'Is a shareholder agreement legally required in the UAE?',
-        answer: 'A separate shareholder agreement is not a universal incorporation requirement for every UAE company. Nevertheless, it can provide important contractual clarity for companies with multiple shareholders. The appropriate documentation depends on the legal form, jurisdiction, ownership structure, and applicable regulations.',
+        answer:
+          'A separate shareholder agreement is not a universal incorporation requirement for every UAE company. Nevertheless, it can provide important contractual clarity for companies with multiple shareholders. The appropriate documentation depends on the legal form, jurisdiction, ownership structure, and applicable regulations.',
       },
       {
         question: 'Can a shareholder agreement override the MOA?',
-        answer: 'A shareholder agreement should generally be drafted to work consistently with the company’s constitutional documents and applicable law. It should not be assumed that a private agreement can override mandatory legal requirements or automatically change registered company details. Where the documents conflict, the legal effect depends on the circumstances and applicable law.',
+        answer:
+          'A shareholder agreement should generally be drafted to work consistently with the company’s constitutional documents and applicable law. It should not be assumed that a private agreement can override mandatory legal requirements or automatically change registered company details. Where the documents conflict, the legal effect depends on the circumstances and applicable law.',
       },
       {
         question: 'Do single-shareholder companies need a shareholder agreement?',
-        answer: 'A shareholder agreement is primarily intended to regulate relationships between multiple shareholders. A single-shareholder company may not need one for that purpose, although its owner should still ensure that the company’s constitutional documents and other business agreements are appropriate.',
+        answer:
+          'A shareholder agreement is primarily intended to regulate relationships between multiple shareholders. A single-shareholder company may not need one for that purpose, although its owner should still ensure that the company’s constitutional documents and other business agreements are appropriate.',
       },
       {
         question: 'Can a shareholder agreement prevent all business disputes?',
-        answer: 'No agreement can eliminate every risk. However, clearly drafted provisions can establish expectations, define responsibilities, and provide procedures for dealing with disagreements. This can reduce uncertainty and make disputes easier to manage when they arise.',
+        answer:
+          'No agreement can eliminate every risk. However, clearly drafted provisions can establish expectations, define responsibilities, and provide procedures for dealing with disagreements. This can reduce uncertainty and make disputes easier to manage when they arise.',
       },
       {
         question: 'Can a shareholder agreement restrict the sale of shares?',
-        answer: 'It can include transfer restrictions, approval requirements, and rights such as a right of first refusal, subject to applicable law and the company’s constitutional documents. The provisions should be drafted carefully so that the parties understand the conditions and process for transferring ownership.',
+        answer:
+          'It can include transfer restrictions, approval requirements, and rights such as a right of first refusal, subject to applicable law and the company’s constitutional documents. The provisions should be drafted carefully so that the parties understand the conditions and process for transferring ownership.',
       },
     ],
     cta: 'A shareholder agreement can help UAE founders establish clear expectations, protect legitimate business interests, and prepare for changes in ownership or management. Klay Consultants works with legal partners to help business owners assess their documentation needs and coordinate support for shareholder agreements and related company arrangements.',
@@ -221,7 +229,7 @@ const article: BlogArticle = {
         label: 'UAE Ministry of Economy and Tourism: Companies Legislation',
       },
       {
-        href: 'https://u.ae/en/information-and-services/business/doing-business-on-the-mainland/steps-to-start-a-business-on-the-mainland',
+        href: 'https://u.ae/en/information-and-services/business/Doing-business/doing-business-on-the-mainland/steps-to-start-a-business-on-the-mainland',
         label: 'UAE Government: Starting a Business on the Mainland',
       },
     ],

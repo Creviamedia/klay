@@ -4,7 +4,8 @@ const article: BlogArticle = {
   details: {
     imageTitle: 'UAE Gratuity Calculation Guide',
     imageCaption: 'A practical guide to UAE gratuity calculations, eligibility and payment rules.',
-    imageDescription: 'Guide to UAE end of service gratuity covering eligibility, basic wage calculations, payment deadlines and the alternative Savings Scheme.',
+    imageDescription:
+      'Guide to UAE end of service gratuity covering eligibility, basic wage calculations, payment deadlines and the alternative Savings Scheme.',
     imageTags: [
       'End of Service Gratuity UAE',
       'UAE Gratuity Calculation',
@@ -12,7 +13,8 @@ const article: BlogArticle = {
       'UAE Labour Law',
       'UAE HR Compliance',
     ],
-    metaKeywords: 'end of service gratuity UAE, UAE gratuity calculation, UAE end of service benefits, gratuity calculation UAE, UAE labour law gratuity, end of service benefits UAE, UAE employee gratuity, gratuity after 5 years in UAE, gratuity after 6 years in UAE, UAE basic salary gratuity calculation, UAE gratuity payment deadline, How to calculate end of service gratuity in UAE, UAE gratuity calculation based on basic salary, How much gratuity after 5 years in UAE, How much gratuity after 6 years in UAE, Is gratuity payable after resignation in UAE, When must an employer pay gratuity in UAE, UAE gratuity rules for part-time employees, UAE end of service Savings Scheme explained',
+    metaKeywords:
+      'end of service gratuity UAE, UAE gratuity calculation, UAE end of service benefits, gratuity calculation UAE, UAE labour law gratuity, end of service benefits UAE, UAE employee gratuity, gratuity after 5 years in UAE, gratuity after 6 years in UAE, UAE basic salary gratuity calculation, UAE gratuity payment deadline, How to calculate end of service gratuity in UAE, UAE gratuity calculation based on basic salary, How much gratuity after 5 years in UAE, How much gratuity after 6 years in UAE, Is gratuity payable after resignation in UAE, When must an employer pay gratuity in UAE, UAE gratuity rules for part-time employees, UAE end of service Savings Scheme explained',
     tags: [
       'UAE End of Service Gratuity',
       'Gratuity Calculation UAE',
@@ -30,7 +32,8 @@ const article: BlogArticle = {
   },
   body: {
     kind: 'longform',
-    introduction: 'End of service gratuity is an important employment benefit in the UAE. Eligible employees may receive it when their employment ends, based on their qualifying service period and last basic wage. Understanding the end of service gratuity UAE rules helps employers manage final settlements and allows employees to estimate their entitlements. This guide covers the standard federal private-sector framework; the applicable jurisdiction, contract and benefit scheme should be checked for each employee.',
+    introduction:
+      'End of service gratuity is an important employment benefit in the UAE. Eligible employees may receive it when their employment ends, based on their qualifying service period and last basic wage. Understanding the end of service gratuity UAE rules helps employers manage final settlements and allows employees to estimate their entitlements. This guide covers the standard federal private-sector framework; the applicable jurisdiction, contract and benefit scheme should be checked for each employee.',
     sections: [
       {
         heading: 'What Is End of Service Gratuity in the UAE?',
@@ -76,35 +79,17 @@ const article: BlogArticle = {
           'For an eligible employee with a monthly basic salary of AED 8,000 and six years of qualifying service, the illustrative calculation is:',
         ],
         table: {
-          headers: [
-            'Service period',
-            'Calculation',
-            'Gratuity',
-          ],
+          headers: ['Service period', 'Calculation', 'Gratuity'],
           rows: [
-            [
-              'First five years',
-              '21 × 5 × AED 266.67 daily basic wage',
-              'AED 28,000',
-            ],
-            [
-              'Sixth year',
-              '30 × 1 × AED 266.67 daily basic wage',
-              'AED 8,000',
-            ],
-            [
-              'Total',
-              'AED 28,000 + AED 8,000',
-              'AED 36,000',
-            ],
+            ['First five years', '21 × 5 × AED 266.67 daily basic wage', 'AED 28,000'],
+            ['Sixth year', '30 × 1 × AED 266.67 daily basic wage', 'AED 8,000'],
+            ['Total', 'AED 28,000 + AED 8,000', 'AED 36,000'],
           ],
         },
         subsections: [
           {
             heading: 'Daily basic wage used in this example',
-            paragraphs: [
-              'AED 8,000 monthly basic salary ÷ 30 = AED 266.67 daily basic wage.',
-            ],
+            paragraphs: ['AED 8,000 monthly basic salary ÷ 30 = AED 266.67 daily basic wage.'],
           },
         ],
       },
@@ -160,42 +145,51 @@ const article: BlogArticle = {
     faqs: [
       {
         question: 'How is end of service gratuity calculated in the UAE?',
-        answer: 'For eligible full-time expatriate employees under the standard federal system, gratuity is 21 days of basic wage for each of the first five years and 30 days for each additional year, subject to the applicable rules and legal cap.',
+        answer:
+          'For eligible full-time expatriate employees under the standard federal system, gratuity is 21 days of basic wage for each of the first five years and 30 days for each additional year, subject to the applicable rules and legal cap.',
       },
       {
         question: 'Is UAE gratuity calculated on basic salary?',
-        answer: 'Yes. Under the standard federal private-sector formula, gratuity is calculated using the employee’s last basic wage, generally excluding allowances.',
+        answer:
+          'Yes. Under the standard federal private-sector formula, gratuity is calculated using the employee’s last basic wage, generally excluding allowances.',
       },
       {
         question: 'How much gratuity do I get after five years in the UAE?',
-        answer: 'An eligible employee receives 105 days of basic wage for five qualifying years, subject to the applicable rules and maximum limit.',
+        answer:
+          'An eligible employee receives 105 days of basic wage for five qualifying years, subject to the applicable rules and maximum limit.',
       },
       {
         question: 'How much gratuity do I get after six years?',
-        answer: 'The standard calculation is 105 days of basic wage for the first five years, plus 30 days of basic wage for the sixth year.',
+        answer:
+          'The standard calculation is 105 days of basic wage for the first five years, plus 30 days of basic wage for the sixth year.',
       },
       {
         question: 'Do employees get gratuity if they resign?',
-        answer: 'Under the standard federal private-sector rules, eligible employees are not generally penalised in their gratuity calculation simply for resigning.',
+        answer:
+          'Under the standard federal private-sector rules, eligible employees are not generally penalised in their gratuity calculation simply for resigning.',
       },
       {
         question: 'When should UAE employers pay gratuity?',
-        answer: 'Outstanding wages and employment entitlements, including gratuity, are generally payable within 14 days after the employment contract ends.',
+        answer:
+          'Outstanding wages and employment entitlements, including gratuity, are generally payable within 14 days after the employment contract ends.',
       },
       {
         question: 'Are part-time employees eligible for gratuity?',
-        answer: 'Eligible part-time employees may receive proportionate benefits based on their contracted working hours and the applicable rules.',
+        answer:
+          'Eligible part-time employees may receive proportionate benefits based on their contracted working hours and the applicable rules.',
       },
       {
         question: 'What is the UAE Savings Scheme?',
-        answer: 'It is an optional alternative end of service benefit system in which participating employers make contributions to approved investment funds for enrolled employees.',
+        answer:
+          'It is an optional alternative end of service benefit system in which participating employers make contributions to approved investment funds for enrolled employees.',
       },
     ],
     cta: 'Correct gratuity calculations are an important part of UAE HR and employment compliance. Klay Consultants supports businesses with relevant PRO, HR advisory and business administration requirements. Contact our team for assistance with your UAE business and employee administration needs.',
-    disclaimer: 'This article is for general informational purposes only and does not constitute legal or employment advice. Gratuity eligibility and calculations depend on the applicable employment law, contract, employee category and benefit scheme. Rules may change; confirm current requirements with the relevant authority or a qualified UAE employment professional.',
+    disclaimer:
+      'This article is for general informational purposes only and does not constitute legal or employment advice. Gratuity eligibility and calculations depend on the applicable employment law, contract, employee category and benefit scheme. Rules may change; confirm current requirements with the relevant authority or a qualified UAE employment professional.',
     externalLinks: [
       {
-        href: 'https://u.ae/en/information-and-services/jobs/employment-in-the-private-sector/end-of-service-benefits-for-employees-in-the-private-sector',
+        href: 'https://u.ae/en/information-and-services/jobs/Sector-of-employment/employment-in-the-private-sector/end-of-service-benefits-for-employees-in-the-private-sector',
         label: 'UAE Government: End of Service Benefits for Private-Sector Workers',
       },
       {
