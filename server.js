@@ -228,6 +228,26 @@ const {
   handleDeleteBlog,
 } = require('./netlify/functions/admin-core.cjs');
 
+// Public Published Blogs Endpoint
+app.get('/api/blogs', async (request, response) => {
+  try {
+    const result = await Promise.resolve(
+      handleGetBlogs({ useTurso: Boolean(process.env.TURSO_DATABASE_URL) })
+    );
+    const allBlogs = Array.isArray(result?.body?.blogs) ? result.body.blogs : [];
+    const slugFilter = typeof request.query?.slug === 'string' ? request.query.slug.trim() : '';
+    const publishedBlogs = allBlogs.filter((blog) => {
+      if (!blog || blog.status !== 'published') return false;
+      if (slugFilter && blog.slug !== slugFilter) return false;
+      return true;
+    });
+    return response.status(200).json({ ok: true, blogs: publishedBlogs });
+  } catch (error) {
+    console.error('[GET /api/blogs] Failed to load published blogs:', error.message);
+    return response.status(500).json({ ok: false, error: 'Failed to load published articles' });
+  }
+});
+
 // Admin Authentication & Session routes
 app.post('/api/admin/login', async (request, response) => {
   const clientIp = resolveClientIp(request);

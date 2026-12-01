@@ -100,18 +100,23 @@ export default function BlogArticlePage() {
   const [isCheckingRemote, setIsCheckingRemote] = useState(!staticPost && !dynamicData);
 
   useEffect(() => {
-    // If not found statically or locally, try fetching from admin blogs API
+    // If not found statically or locally, try fetching from public blogs API
     if (!staticPost && !dynamicData) {
       let isMounted = true;
       async function fetchRemote() {
         try {
           const headers: Record<string, string> = { Accept: 'application/json' };
 
-          const res = await fetch('/api/admin/blogs', { headers, credentials: 'include' });
+          let res = await fetch('/api/blogs', { headers });
+          if (res.status === 404) {
+            res = await fetch('/api/blogs.php', { headers });
+          }
           if (res.ok) {
             const data = await res.json();
             if (Array.isArray(data.blogs)) {
-              const match = data.blogs.find((b: any) => b && b.slug === slug);
+              const match = data.blogs.find(
+                (b: any) => b && b.slug === slug && (b.status === 'published' || !b.status)
+              );
               if (match && isMounted) {
                 const post: BlogPostSummary = {
                   slug: match.slug,

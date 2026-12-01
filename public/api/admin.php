@@ -10,6 +10,65 @@
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
 
+/**
+ * Load external secrets from klay-secrets.php (outside webroot) and environment variables.
+ */
+function klayLoadSecrets() {
+    $secrets = [];
+    $secretsFile = dirname(__DIR__, 2) . '/klay-secrets.php';
+    if (is_file($secretsFile) && is_readable($secretsFile)) {
+        $loaded = include $secretsFile;
+        if (is_array($loaded)) {
+            $secrets = $loaded;
+        } else {
+            $defined = get_defined_vars();
+            unset($defined['secrets'], $defined['secretsFile'], $defined['loaded']);
+            foreach ($defined as $k => $v) {
+                if (is_string($v) && $v !== '') {
+                    $secrets[$k] = $v;
+                }
+            }
+        }
+    }
+    return $secrets;
+}
+
+function klayGetSecret($secrets, $keys) {
+    foreach ((array)$keys as $key) {
+        if (isset($secrets[$key]) && is_string($secrets[$key]) && trim($secrets[$key]) !== '') {
+            return trim($secrets[$key]);
+        }
+        if (defined($key)) {
+            $val = constant($key);
+            if (is_string($val) && trim($val) !== '') {
+                return trim($val);
+            }
+        }
+        $envVal = getenv($key);
+        if ($envVal !== false && trim($envVal) !== '') {
+            return trim($envVal);
+        }
+        if (isset($_ENV[$key]) && is_string($_ENV[$key]) && trim($_ENV[$key]) !== '') {
+            return trim($_ENV[$key]);
+        }
+    }
+    return null;
+}
+
+function klayNormalizeTursoPipelineUrl($url) {
+    $url = trim((string)$url);
+    if (stripos($url, 'libsql://') === 0) {
+        $url = 'https://' . substr($url, 9);
+    }
+    $url = rtrim($url, '/');
+    if (substr($url, -12) !== '/v2/pipeline') {
+        $url .= '/v2/pipeline';
+    }
+    return $url;
+}
+
+$secrets = klayLoadSecrets();
+
 // Security Headers & CORS
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 $allowedOrigins = [
@@ -17,11 +76,23 @@ $allowedOrigins = [
     'https://www.klayconsultants.com',
     'https://uat.klayconsultants.com',
     'https://staging.klayconsultants.com',
+    'https://klay-consulting-staging.netlify.app',
     'http://localhost:5173',
     'http://localhost:3000'
 ];
+$configuredSiteUrl = klayGetSecret($secrets, ['SITE_URL', 'VITE_SITE_URL']);
+if ($configuredSiteUrl) {
+    $parsedSite = parse_url($configuredSiteUrl);
+    if (!empty($parsedSite['scheme']) && !empty($parsedSite['host'])) {
+        $siteOrigin = $parsedSite['scheme'] . '://' . $parsedSite['host'] . (isset($parsedSite['port']) ? ':' . $parsedSite['port'] : '');
+        if (!in_array($siteOrigin, $allowedOrigins, true)) {
+            $allowedOrigins[] = $siteOrigin;
+        }
+    }
+}
 
-if (in_array($origin, $allowedOrigins, true)) {
+$isAllowedOrigin = $origin !== '' && in_array($origin, $allowedOrigins, true);
+if ($isAllowedOrigin) {
     header("Access-Control-Allow-Origin: {$origin}");
     header('Access-Control-Allow-Credentials: true');
 }
@@ -32,14 +103,35 @@ header('Content-Type: application/json; charset=utf-8');
 
 // Handle CORS Preflight
 if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
+    if ($origin !== '' && !$isAllowedOrigin) {
+        http_response_code(403);
+        echo json_encode(['ok' => false, 'error' => 'Origin not allowed']);
+        exit;
+    }
     http_response_code(204);
     exit;
 }
 
-// Turso Cloud LibSQL Configuration
-$tursoUrl = 'https://klay-db-klayconsultant.aws-eu-central-1.turso.io/v2/pipeline';
-$tursoToken = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTQ4MjMyMDYsImlkIjoiMDFhMWUzY2MtOTYwMS03NmRmLWI3ZmQtYWI5ZjJiMzlkZGNhIiwia2lkIjoieVdMUFZUdmU4MXVJakVaUEVDTWdFUzZOcTdvTjV6cVZYeXZJWk5kcnEzZyIsInJpZCI6IjhhMDkwZTQxLTcxN2MtNGMyMC05NDdiLTVmNmE1MWUwOTYxNyJ9.7iakZdSFmOzxjBbh73PM514YJB0WfVuVAIfems3VreNPyX4J7mCJkGH3iwdYAyS3BFz7p7D1O1eqDzEBV8ksBg';
-$adminSecret = getenv('KLAY_ADMIN_SECRET') ?: 'klay_executive_portal_sovereign_secret_2026_jwt';
+// Turso Cloud LibSQL & Admin Secret Configuration
+$rawTursoUrl = klayGetSecret($secrets, ['TURSO_DATABASE_URL', 'tursoUrl', 'TURSO_URL']);
+if ($rawTursoUrl !== null) {
+    $tursoUrl = klayNormalizeTursoPipelineUrl($rawTursoUrl);
+} else {
+    // shortcut: fallback kept until hostinger klay-secrets.php is uploaded, remove after rotation
+    $tursoUrl = 'https://klay-db-klayconsultant.aws-eu-central-1.turso.io/v2/pipeline';
+}
+
+$tursoToken = klayGetSecret($secrets, ['TURSO_AUTH_TOKEN', 'tursoToken']);
+if ($tursoToken === null) {
+    // shortcut: fallback kept until hostinger klay-secrets.php is uploaded, remove after rotation
+    $tursoToken = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTQ4MjMyMDYsImlkIjoiMDFhMWUzY2MtOTYwMS03NmRmLWI3ZmQtYWI5ZjJiMzlkZGNhIiwia2lkIjoieVdMUFZUdmU4MXVJakVaUEVDTWdFUzZOcTdvTjV6cVZYeXZJWk5kcnEzZyIsInJpZCI6IjhhMDkwZTQxLTcxN2MtNGMyMC05NDdiLTVmNmE1MWUwOTYxNyJ9.7iakZdSFmOzxjBbh73PM514YJB0WfVuVAIfems3VreNPyX4J7mCJkGH3iwdYAyS3BFz7p7D1O1eqDzEBV8ksBg';
+}
+
+$adminSecret = klayGetSecret($secrets, ['KLAY_ADMIN_SECRET', 'ADMIN_JWT_SECRET', 'adminSecret']);
+if ($adminSecret === null) {
+    // shortcut: fallback kept until hostinger klay-secrets.php is uploaded, remove after rotation
+    $adminSecret = 'klay_executive_portal_sovereign_secret_2026_jwt';
+}
 
 /**
  * Execute parameterized query against Turso libSQL HTTP pipeline
@@ -218,20 +310,12 @@ function verifyTotp($secret, $code, $window = 1) {
 }
 
 /**
- * Client IP resolution
+ * Client IP resolution (strictly REMOTE_ADDR; never trust spoofable forwarded headers)
  */
 function resolveClientIp() {
-    $headers = [
-        'HTTP_CF_CONNECTING_IP',
-        'HTTP_X_REAL_IP',
-        'HTTP_X_FORWARDED_FOR',
-        'REMOTE_ADDR'
-    ];
-    foreach ($headers as $h) {
-        if (!empty($_SERVER[$h])) {
-            $ip = trim(explode(',', (string)$_SERVER[$h])[0]);
-            if (filter_var($ip, FILTER_VALIDATE_IP)) return $ip;
-        }
+    $remoteAddr = trim((string)($_SERVER['REMOTE_ADDR'] ?? ''));
+    if ($remoteAddr !== '' && filter_var($remoteAddr, FILTER_VALIDATE_IP)) {
+        return $remoteAddr;
     }
     return '127.0.0.1';
 }
@@ -289,9 +373,47 @@ function clearRateLimit($ip) {
 }
 
 /**
- * Session verification from Cookie or Bearer header
+ * Revoked session token store (Turso revoked_tokens table)
  */
-function getAuthenticatedUser($secret) {
+function ensureRevokedTokensTable() {
+    tursoQuery(
+        'CREATE TABLE IF NOT EXISTS revoked_tokens (jti TEXT PRIMARY KEY NOT NULL, revoked_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP), expires_at INTEGER NOT NULL)'
+    );
+    tursoQuery('CREATE INDEX IF NOT EXISTS idx_revoked_tokens_expires_at ON revoked_tokens(expires_at)');
+}
+
+function isTokenRevoked($jti) {
+    if (!$jti || !is_string($jti)) return true;
+    $res = tursoQuery('SELECT 1 FROM revoked_tokens WHERE jti = ? LIMIT 1', [$jti]);
+    if (isset($res['error'])) {
+        if (stripos($res['error'], 'no such table') !== false) {
+            ensureRevokedTokensTable();
+            return false;
+        }
+        error_log('[Klay Admin] revoked_tokens check failed: ' . $res['error']);
+        return true;
+    }
+    return !empty($res['rows']);
+}
+
+function revokeToken($jti, $expiresAt) {
+    if (!$jti || !is_string($jti)) return;
+    $exp = is_numeric($expiresAt) ? (int)$expiresAt : (time() + 86400);
+    $res = tursoQuery(
+        'INSERT OR REPLACE INTO revoked_tokens (jti, revoked_at, expires_at) VALUES (?, CURRENT_TIMESTAMP, ?)',
+        [$jti, $exp]
+    );
+    if (isset($res['error']) && stripos($res['error'], 'no such table') !== false) {
+        ensureRevokedTokensTable();
+        tursoQuery(
+            'INSERT OR REPLACE INTO revoked_tokens (jti, revoked_at, expires_at) VALUES (?, CURRENT_TIMESTAMP, ?)',
+            [$jti, $exp]
+        );
+    }
+    tursoQuery('DELETE FROM revoked_tokens WHERE expires_at < ?', [time()]);
+}
+
+function extractSessionToken() {
     $token = $_COOKIE['klay_admin_jwt'] ?? null;
     if (!$token) {
         $authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
@@ -299,9 +421,25 @@ function getAuthenticatedUser($secret) {
             $token = $matches[1];
         }
     }
+    return $token ?: null;
+}
 
+/**
+ * Session verification from Cookie or Bearer header
+ */
+function getAuthenticatedUser($secret) {
+    $token = extractSessionToken();
     if (!$token) return null;
-    return verifySessionToken($token, $secret);
+
+    $payload = verifySessionToken($token, $secret);
+    if (!$payload) return null;
+
+    $jti = $payload['jti'] ?? '';
+    if (!$jti || isTokenRevoked($jti)) {
+        return null;
+    }
+
+    return $payload;
 }
 
 // Route extraction
@@ -398,6 +536,14 @@ if ($method === 'POST' && $subpath === 'login') {
 
 // 2. POST /api/admin/logout
 if ($method === 'POST' && $subpath === 'logout') {
+    $token = extractSessionToken();
+    if ($token) {
+        $payload = verifySessionToken($token, $adminSecret);
+        if ($payload && !empty($payload['jti'])) {
+            revokeToken($payload['jti'], $payload['exp'] ?? (time() + 86400));
+        }
+    }
+
     setcookie('klay_admin_jwt', '', [
         'expires' => time() - 3600,
         'path' => '/',
@@ -445,16 +591,44 @@ if ($method === 'GET' && ($subpath === 'leads' || $subpath === 'leads/')) {
 // 4. PATCH /api/admin/leads/{id}
 if ($method === 'PATCH' && preg_match('#^leads/(.+)$#', $subpath, $matches)) {
     $leadId = trim(urldecode($matches[1]));
-    $raw = file_get_contents('php://input');
-    $body = json_decode($raw, true) ?: [];
+    if ($leadId === '') {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'error' => 'Lead ID is required']);
+        exit;
+    }
 
-    $status = isset($body['status']) ? trim((string)$body['status']) : null;
-    $notes = isset($body['notes']) ? trim((string)$body['notes']) : null;
+    $raw = file_get_contents('php://input');
+    $body = json_decode($raw, true);
+    if (!is_array($body)) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'error' => 'Invalid JSON payload']);
+        exit;
+    }
+
+    $validStatuses = ['New', 'Contacted', 'Proposal Sent', 'Converted', 'Archived'];
+    $hasStatus = array_key_exists('status', $body);
+    $status = $hasStatus && $body['status'] !== null ? trim((string)$body['status']) : null;
+    if ($hasStatus && !in_array($status, $validStatuses, true)) {
+        http_response_code(400);
+        echo json_encode([
+            'ok' => false,
+            'error' => 'Invalid status: must be one of New, Contacted, Proposal Sent, Converted, Archived'
+        ]);
+        exit;
+    }
+
+    $notes = array_key_exists('notes', $body) && $body['notes'] !== null ? trim((string)$body['notes']) : null;
+    if ($status === null && $notes === null) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'error' => 'At least one of status or notes is required']);
+        exit;
+    }
+
     $now = gmdate('Y-m-d\TH:i:s.v\Z');
 
     tursoQuery(
-        'UPDATE leads SET status = COALESCE(?, status), notes = COALESCE(?, notes), updated_at = ? WHERE id = ?',
-        [$status, $notes, $now, $leadId]
+        'UPDATE leads SET status = COALESCE(?, status), notes = COALESCE(?, notes), updated_at = ? WHERE id = ? OR reference_number = ?',
+        [$status, $notes, $now, $leadId, $leadId]
     );
 
     http_response_code(200);

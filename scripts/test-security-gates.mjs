@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const admin = require('../netlify/functions/admin-core.cjs');
@@ -84,7 +87,42 @@ try {
   const invalid = await intake.processIntakeLead({ name: 'a'.repeat(121) });
   assert.equal(invalid.statusCode, 400);
 
-  console.log('Security gates passed: admin auth, origin policy, private alerts, input limits.');
+  // Hostinger PHP hardening & Public Blog 401 gate checks
+  const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+  const leadsPhp = fs.readFileSync(path.join(repoRoot, 'public/api/leads.php'), 'utf8');
+  const adminPhp = fs.readFileSync(path.join(repoRoot, 'public/api/admin.php'), 'utf8');
+  const blogsPhp = fs.readFileSync(path.join(repoRoot, 'public/api/blogs.php'), 'utf8');
+  const serverJs = fs.readFileSync(path.join(repoRoot, 'server.js'), 'utf8');
+  const blogPageTsx = fs.readFileSync(path.join(repoRoot, 'src/pages/BlogPage.tsx'), 'utf8');
+  const blogArticleTsx = fs.readFileSync(path.join(repoRoot, 'src/pages/BlogArticlePage.tsx'), 'utf8');
+
+  for (const [label, phpSrc] of [['leads.php', leadsPhp], ['admin.php', adminPhp], ['blogs.php', blogsPhp]]) {
+    assert.match(phpSrc, /dirname\(__DIR__,\s*2\)\s*\.\s*'\/klay-secrets\.php'/, `${label} must load external klay-secrets.php`);
+    assert.match(phpSrc, /getenv\(/, `${label} must support getenv() secrets`);
+    assert.match(phpSrc, /\/\/ shortcut: fallback kept until hostinger klay-secrets\.php is uploaded, remove after rotation/, `${label} must mark fallback`);
+    assert.doesNotMatch(phpSrc, /Access-Control-Allow-Origin:\s*\*/, `${label} must not emit wildcard ACAO`);
+  }
+
+  assert.doesNotMatch(leadsPhp, /@curl_exec|@curl_close/, 'leads.php must not suppress curl errors with @');
+  assert.match(leadsPhp, /NTFY_TOPIC_URL/, 'leads.php must support NTFY_TOPIC_URL');
+  assert.match(leadsPhp, /curl_errno/, 'leads.php must check curl_errno');
+  assert.match(leadsPhp, /Retry-After/, 'leads.php must emit Retry-After on 429');
+  assert.match(leadsPhp, /http_response_code\(429\)/, 'leads.php must return HTTP 429 on rate limit');
+  assert.match(leadsPhp, /\$_SERVER\['REMOTE_ADDR'\]/, 'leads.php must rate-limit by REMOTE_ADDR');
+
+  assert.doesNotMatch(adminPhp, /HTTP_X_FORWARDED_FOR|HTTP_X_REAL_IP|HTTP_CF_CONNECTING_IP/, 'admin.php must not trust spoofable forwarded IP headers');
+  assert.match(adminPhp, /revoked_tokens/, 'admin.php must enforce revoked_tokens table');
+  assert.match(adminPhp, /\['New',\s*'Contacted',\s*'Proposal Sent',\s*'Converted',\s*'Archived'\]/, 'admin.php must validate PATCH lead status');
+
+  assert.match(blogsPhp, /status\s*=\s*'published'/, 'blogs.php must return only published blogs');
+  assert.match(blogsPhp, /\$method\s*!==\s*'GET'/, 'blogs.php must restrict to GET');
+  assert.match(serverJs, /app\.get\('\/api\/blogs'/, 'server.js must expose GET /api/blogs');
+  assert.doesNotMatch(blogPageTsx, /\/api\/admin\/blogs/, 'BlogPage must not fetch /api/admin/blogs');
+  assert.doesNotMatch(blogArticleTsx, /\/api\/admin\/blogs/, 'BlogArticlePage must not fetch /api/admin/blogs');
+  assert.match(blogPageTsx, /\/api\/blogs\.php/, 'BlogPage must fall back to /api/blogs.php on 404');
+  assert.match(blogArticleTsx, /\/api\/blogs\.php/, 'BlogArticlePage must fall back to /api/blogs.php on 404');
+
+  console.log('Security gates passed: admin auth, origin policy, private alerts, input limits, PHP hardening, public blogs.');
 } finally {
   global.fetch = originalFetch;
   for (const [env, value] of [
