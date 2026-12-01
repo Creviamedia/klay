@@ -614,7 +614,7 @@ function buildLlmsTxt() {
     '* **Corporate Headquarters**: Office No. 2522, The Exchange Tower, Business Bay, Dubai, United Arab Emirates',
     '* **Geographic Coordinates**: Latitude 25.1872° N, Longitude 55.2678° E',
     '* **Official Website**: https://klayconsultants.com',
-    '* **Direct Contact**: Email: info@klayconsultants.com | Telephone: +971 50 123 4567',
+    '* **Direct Contact**: Email: info@klayconsultants.com | Telephone: +971 56 229 2260',
     '* **Primary Practice Areas**: Dubai Mainland Company Formation (DET / DED), UAE Free Zone Incorporation, Corporate Bank Account Facilitation, UAE Golden Visa Facilitation (Investor, Executive & Specialized Talent), Federal Tax Authority (FTA) Corporate Tax & VAT Compliance, Anti-Money Laundering (AML/CFT) Onboarding, and DIFC Wills & Succession Planning.',
     '* **Client Advisory Philosophy**: Transparent fixed-fee quotes, zero concealed local sponsor fees, 100% foreign ownership facilitation under UAE Federal Decree-Law No. 26 of 2020, and dedicated banking liaison with top UAE tier-1 financial institutions.',
     '',

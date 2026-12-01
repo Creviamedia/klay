@@ -10,6 +10,7 @@ import {
   Building,
   Sparkles,
 } from 'lucide-react';
+import { CONTACT_CHANNELS } from '@/lib/contact';
 import { ROUTES } from '@/lib/routes';
 import { cn } from '@/lib/utils';
 
@@ -137,7 +138,9 @@ export function FloatingDock() {
         <button
           onClick={() => {
             window.open(
-              'https://wa.me/971500000000?text=Hello%20Klay%20Consultants%2C%20I%20would%20like%20to%20discuss%20UAE%20company%20setup%20and%20Golden%20Visa.',
+              `${CONTACT_CHANNELS.whatsappUrl}&text=${encodeURIComponent(
+                'Hello Klay Consultants, I would like to discuss UAE company setup and Golden Visa.'
+              )}`,
               '_blank',
               'noopener,noreferrer'
             );
