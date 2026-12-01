@@ -27,10 +27,28 @@ export function deploymentConfig(env = process.env) {
   };
 }
 
+const DOMAIN_HOST_SEGMENT = /^[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?$/;
+
 export function remoteDirectory(env = process.env) {
   const dir = (env.HOSTINGER_REMOTE_DIR?.trim() || '/public_html').replace(/\/+$/, '');
-  if (!dir.startsWith('/public_html') || dir.split('/').includes('..')) {
-    throw new Error('HOSTINGER_REMOTE_DIR must stay within /public_html without traversal.');
+  const segments = dir.split('/');
+  const hasBadSegment =
+    !dir.startsWith('/') ||
+    segments.slice(1).some((seg) => !seg || seg === '.' || seg === '..') ||
+    /[\\\0]/.test(dir);
+
+  const isRootPublicHtml = segments[1] === 'public_html';
+  const isDomainPublicHtml =
+    segments[1] === 'domains' &&
+    segments.length >= 4 &&
+    DOMAIN_HOST_SEGMENT.test(segments[2]) &&
+    !segments[2].includes('..') &&
+    segments[3] === 'public_html';
+
+  if (hasBadSegment || (!isRootPublicHtml && !isDomainPublicHtml)) {
+    throw new Error(
+      'HOSTINGER_REMOTE_DIR must stay within /public_html or /domains/<host>/public_html without traversal.'
+    );
   }
   return dir;
 }

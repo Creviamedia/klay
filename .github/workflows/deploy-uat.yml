@@ -25,7 +25,22 @@ jobs:
         run: npm ci
 
       - name: UAT Build & SSG (noindex)
-        run: npm run build:uat
+        env:
+          UAT_SITE_URL: ${{ vars.UAT_SITE_URL }}
+          UAT_CANONICAL_HOST: ${{ vars.UAT_CANONICAL_HOST }}
+        run: |
+          if [ -n "$UAT_SITE_URL" ]; then
+            set -a && . ./.env.uat && set +a
+            export VITE_SITE_URL="$UAT_SITE_URL"
+            DERIVED_HOST="${UAT_SITE_URL#https://}"
+            DERIVED_HOST="${DERIVED_HOST#http://}"
+            DERIVED_HOST="${DERIVED_HOST%%/*}"
+            export VITE_CANONICAL_HOST="${UAT_CANONICAL_HOST:-$DERIVED_HOST}"
+            export CANONICAL_HOST="$VITE_CANONICAL_HOST"
+            npm run seo:generate && npx tsc --noEmit && npx vite build --mode uat && node scripts/prerender.mjs && node scripts/seo.cjs --validate
+          else
+            npm run build:uat
+          fi
 
       - name: Deploy to Hostinger UAT with verified FTPS
         env:
@@ -33,7 +48,7 @@ jobs:
           HOSTINGER_SFTP_USER: ${{ secrets.HOSTINGER_SFTP_USER }}
           HOSTINGER_SFTP_PASSWORD: ${{ secrets.HOSTINGER_SFTP_PASSWORD }}
           HOSTINGER_FTP_TLS_SERVERNAME: ${{ vars.HOSTINGER_FTP_TLS_SERVERNAME || 'hstgr.io' }}
-          HOSTINGER_REMOTE_DIR: /public_html/uat
+          HOSTINGER_REMOTE_DIR: ${{ vars.UAT_HOSTINGER_REMOTE_DIR || '/public_html/uat' }}
         run: |
           node --test scripts/test-deploy-ftp.mjs
           node scripts/deploy-ftp.mjs --check

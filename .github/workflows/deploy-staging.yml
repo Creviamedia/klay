@@ -25,7 +25,22 @@ jobs:
         run: npm ci
 
       - name: Staging Build & SSG (noindex)
-        run: npm run build:staging
+        env:
+          STAGING_SITE_URL: ${{ vars.STAGING_SITE_URL }}
+          STAGING_CANONICAL_HOST: ${{ vars.STAGING_CANONICAL_HOST }}
+        run: |
+          if [ -n "$STAGING_SITE_URL" ]; then
+            set -a && . ./.env.staging && set +a
+            export VITE_SITE_URL="$STAGING_SITE_URL"
+            DERIVED_HOST="${STAGING_SITE_URL#https://}"
+            DERIVED_HOST="${DERIVED_HOST#http://}"
+            DERIVED_HOST="${DERIVED_HOST%%/*}"
+            export VITE_CANONICAL_HOST="${STAGING_CANONICAL_HOST:-$DERIVED_HOST}"
+            export CANONICAL_HOST="$VITE_CANONICAL_HOST"
+            npm run seo:generate && npx tsc --noEmit && npx vite build --mode staging && node scripts/prerender.mjs && node scripts/seo.cjs --validate
+          else
+            npm run build:staging
+          fi
 
       - name: Deploy to Hostinger Staging with verified FTPS
         env:
@@ -33,7 +48,7 @@ jobs:
           HOSTINGER_SFTP_USER: ${{ secrets.HOSTINGER_SFTP_USER }}
           HOSTINGER_SFTP_PASSWORD: ${{ secrets.HOSTINGER_SFTP_PASSWORD }}
           HOSTINGER_FTP_TLS_SERVERNAME: ${{ vars.HOSTINGER_FTP_TLS_SERVERNAME || 'hstgr.io' }}
-          HOSTINGER_REMOTE_DIR: /public_html/staging
+          HOSTINGER_REMOTE_DIR: ${{ vars.STAGING_HOSTINGER_REMOTE_DIR || '/public_html/staging' }}
         run: |
           node --test scripts/test-deploy-ftp.mjs
           node scripts/deploy-ftp.mjs --check
