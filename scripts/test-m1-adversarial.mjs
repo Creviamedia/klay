@@ -162,14 +162,14 @@ test('Compiled CSS in dist/ maintains font-weight: 400 on h1-h6 base layer and p
   
   const compiledCss = fs.readFileSync(path.join(root, 'dist/assets', cssFile), 'utf-8');
   
-  // Verify base rule is present in compiled CSS
-  assert(
-    compiledCss.includes('h1,h2,h3,h4,h5,h6{font-family:var(--font-display);font-weight:400}'),
-    'Compiled CSS must contain base h1-h6 font-weight:400 rule'
+  // Verify base rule is present in compiled CSS (may include additional base properties like text-wrap:balance)
+  const baseMatch = compiledCss.match(
+    /h1,h2,h3,h4,h5,h6\{[^}]*font-family:var\(--font-display\)[^}]*font-weight:400[^}]*\}/
   );
-  
+  assert(baseMatch, 'Compiled CSS must contain base h1-h6 font-weight:400 rule');
+
   // Verify utility classes exist and appear after base headings to ensure proper cascade overriding
-  const basePos = compiledCss.indexOf('h1,h2,h3,h4,h5,h6{font-family:var(--font-display);font-weight:400}');
+  const basePos = baseMatch.index;
   const boldPos = compiledCss.indexOf('.font-bold{font-weight:700}');
   const semiboldPos = compiledCss.indexOf('.font-semibold{font-weight:600}');
   
@@ -329,9 +329,9 @@ test('Section 4, 5, 6 Components (StatCounter, DivisionCard, PropertySetupCard) 
 });
 
 // -----------------------------------------------------------------------------
-// SECTION 5: Stress Testing 101 Blog Articles & 126 Pre-Rendered Routes
+// SECTION 5: Stress Testing 101 Blog Articles & 130 Pre-Rendered Routes
 // -----------------------------------------------------------------------------
-console.log('\n--- Section 5: Stress Testing 101 Blog Articles & 126 Pre-Rendered Routes ---');
+console.log('\n--- Section 5: Stress Testing 101 Blog Articles & 130 Pre-Rendered Routes ---');
 
 test('All 101 blog articles exist in dist/ with pre-rendered body and zero unhydrated skeletons', () => {
   const postsFile = fs.readFileSync(path.join(root, 'src/content/blog/posts.ts'), 'utf-8');
@@ -387,7 +387,7 @@ test('Blog article headings preserve semantic emphasis (font-bold / font-semibol
   assert(boldRatio > 0.9, `Over 90% of blog h2 headings should preserve explicit bold/semibold styles (actual: ${(boldRatio * 100).toFixed(1)}%)`);
 });
 
-test('All 126 pre-rendered routes exist in dist/ and validate SEO & structural readiness', () => {
+test('All 130 pre-rendered routes exist in dist/ and validate SEO & structural readiness', () => {
   function findHtmlFiles(dir) {
     let results = [];
     const list = fs.readdirSync(dir);
@@ -404,8 +404,8 @@ test('All 126 pre-rendered routes exist in dist/ and validate SEO & structural r
   }
   
   const allHtmlFiles = findHtmlFiles(path.join(root, 'dist'));
-  // 126 pre-rendered routes + 1 404.html = 127 total HTML files
-  assert(allHtmlFiles.length >= 127, `Expected at least 127 HTML files (126 routes + 404), got ${allHtmlFiles.length}`);
+  // 130 pre-rendered public routes + 1 404.html = 131+ total HTML files (plus admin SPA entrypoints)
+  assert(allHtmlFiles.length >= 131, `Expected at least 131 HTML files (130 routes + 404), got ${allHtmlFiles.length}`);
   
   const coreRoutes = [
     'dist/index.html',
@@ -416,7 +416,7 @@ test('All 126 pre-rendered routes exist in dist/ and validate SEO & structural r
     'dist/golden-visa/index.html',
     'dist/privacy/index.html',
     'dist/terms/index.html',
-    'dist/bussines-setup-page/index.html',
+    'dist/business-setup/index.html',
     'dist/404.html',
   ];
   

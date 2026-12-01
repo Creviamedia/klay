@@ -10,36 +10,27 @@
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
 
-// Security Headers & CORS
-$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-$allowedOrigins = [
-    'https://klayconsultants.com',
-    'https://www.klayconsultants.com',
-    'https://uat.klayconsultants.com',
-    'https://staging.klayconsultants.com',
-    'http://localhost:5173',
-    'http://localhost:3000'
-];
+require_once __DIR__ . '/bootstrap.php';
 
-if (in_array($origin, $allowedOrigins, true)) {
-    header("Access-Control-Allow-Origin: {$origin}");
-    header('Access-Control-Allow-Credentials: true');
+$secrets = klayLoadSecrets();
+klayApplyCors(
+    $secrets,
+    'GET, POST, PATCH, DELETE, OPTIONS',
+    'Content-Type, Authorization, X-Requested-With',
+    true,
+    'ok'
+);
+
+// Turso Cloud LibSQL & Admin Secret Configuration
+$tursoCfg = klayGetTursoConfig($secrets);
+$tursoUrl = $tursoCfg['url'];
+$tursoToken = $tursoCfg['token'];
+
+$adminSecret = klayGetSecret($secrets, ['KLAY_ADMIN_SECRET', 'ADMIN_JWT_SECRET', 'adminSecret']);
+if ($adminSecret === null) {
+    // shortcut: fallback kept until hostinger klay-secrets.php is uploaded, remove after rotation
+    $adminSecret = 'klay_executive_portal_sovereign_secret_2026_jwt';
 }
-header('Access-Control-Allow-Methods: GET, POST, PATCH, DELETE, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With');
-header('Vary: Origin');
-header('Content-Type: application/json; charset=utf-8');
-
-// Handle CORS Preflight
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
-    http_response_code(204);
-    exit;
-}
-
-// Turso Cloud LibSQL Configuration
-$tursoUrl = 'https://klay-db-klayconsultant.aws-eu-central-1.turso.io/v2/pipeline';
-$tursoToken = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTQ4MjMyMDYsImlkIjoiMDFhMWUzY2MtOTYwMS03NmRmLWI3ZmQtYWI5ZjJiMzlkZGNhIiwia2lkIjoieVdMUFZUdmU4MXVJakVaUEVDTWdFUzZOcTdvTjV6cVZYeXZJWk5kcnEzZyIsInJpZCI6IjhhMDkwZTQxLTcxN2MtNGMyMC05NDdiLTVmNmE1MWUwOTYxNyJ9.7iakZdSFmOzxjBbh73PM514YJB0WfVuVAIfems3VreNPyX4J7mCJkGH3iwdYAyS3BFz7p7D1O1eqDzEBV8ksBg';
-$adminSecret = getenv('KLAY_ADMIN_SECRET') ?: 'klay_executive_portal_sovereign_secret_2026_jwt';
 
 /**
  * Execute parameterized query against Turso libSQL HTTP pipeline
@@ -218,80 +209,134 @@ function verifyTotp($secret, $code, $window = 1) {
 }
 
 /**
- * Client IP resolution
+ * Sliding-window IP rate limiting (Max 5 attempts / 15 min) with flock atomic read-check-write.
  */
-function resolveClientIp() {
-    $headers = [
-        'HTTP_CF_CONNECTING_IP',
-        'HTTP_X_REAL_IP',
-        'HTTP_X_FORWARDED_FOR',
-        'REMOTE_ADDR'
-    ];
-    foreach ($headers as $h) {
-        if (!empty($_SERVER[$h])) {
-            $ip = trim(explode(',', (string)$_SERVER[$h])[0]);
-            if (filter_var($ip, FILTER_VALIDATE_IP)) return $ip;
-        }
-    }
-    return '127.0.0.1';
-}
-
-/**
- * Sliding-window IP rate limiting (Max 5 attempts / 15 min)
- */
-function checkRateLimit($ip) {
+function checkAndReserveRateLimit($ip) {
     $file = sys_get_temp_dir() . '/klay_rate_' . md5($ip) . '.json';
     $now = time();
     $window = 15 * 60;
-    $attempts = [];
+    $maxAttempts = 5;
 
-    if (file_exists($file)) {
-        $data = json_decode((string)@file_get_contents($file), true);
+    $fp = @fopen($file, 'c+');
+    if (!$fp) {
+        return ['limited' => false, 'reservedTs' => null];
+    }
+
+    $result = ['limited' => false, 'reservedTs' => null];
+    if (flock($fp, LOCK_EX)) {
+        $raw = stream_get_contents($fp);
+        $data = json_decode((string)$raw, true);
+        $attempts = [];
         if (is_array($data)) {
-            $attempts = array_filter($data, function($t) use ($now, $window) {
-                return ($now - $t) < $window;
-            });
+            $attempts = array_values(array_filter($data, function ($t) use ($now, $window) {
+                return is_int($t) && ($now - $t) < $window;
+            }));
         }
-    }
 
-    if (count($attempts) >= 5) {
-        $oldest = reset($attempts);
-        $retryAfter = max(1, ($oldest + $window) - $now);
-        return ['limited' => true, 'retryAfter' => $retryAfter];
+        if (count($attempts) >= $maxAttempts) {
+            $oldest = min($attempts);
+            $retryAfter = max(1, ($oldest + $window) - $now);
+            $result = ['limited' => true, 'retryAfter' => $retryAfter];
+        } else {
+            $attempts[] = $now;
+            ftruncate($fp, 0);
+            rewind($fp);
+            fwrite($fp, json_encode($attempts));
+            fflush($fp);
+            $result = ['limited' => false, 'reservedTs' => $now];
+        }
+        flock($fp, LOCK_UN);
     }
-
-    return ['limited' => false, 'attempts' => $attempts, 'file' => $file];
+    fclose($fp);
+    return $result;
 }
 
-function recordFailedAttempt($ip) {
+function releaseReservedAttempt($ip, $reservedTs) {
+    if ($reservedTs === null) return;
     $file = sys_get_temp_dir() . '/klay_rate_' . md5($ip) . '.json';
-    $now = time();
-    $window = 15 * 60;
-    $attempts = [];
+    $fp = @fopen($file, 'c+');
+    if (!$fp) return;
 
-    if (file_exists($file)) {
-        $data = json_decode((string)@file_get_contents($file), true);
+    if (flock($fp, LOCK_EX)) {
+        $raw = stream_get_contents($fp);
+        $data = json_decode((string)$raw, true);
         if (is_array($data)) {
-            $attempts = array_filter($data, function($t) use ($now, $window) {
-                return ($now - $t) < $window;
-            });
+            $removed = false;
+            $updated = [];
+            foreach ($data as $t) {
+                if (!$removed && $t === $reservedTs) {
+                    $removed = true;
+                    continue;
+                }
+                $updated[] = $t;
+            }
+            ftruncate($fp, 0);
+            rewind($fp);
+            fwrite($fp, json_encode(array_values($updated)));
+            fflush($fp);
         }
+        flock($fp, LOCK_UN);
     }
-    $attempts[] = $now;
-    @file_put_contents($file, json_encode($attempts));
+    fclose($fp);
 }
 
 function clearRateLimit($ip) {
     $file = sys_get_temp_dir() . '/klay_rate_' . md5($ip) . '.json';
-    if (file_exists($file)) {
-        @unlink($file);
+    $fp = @fopen($file, 'c+');
+    if ($fp) {
+        if (flock($fp, LOCK_EX)) {
+            ftruncate($fp, 0);
+            rewind($fp);
+            fwrite($fp, '[]');
+            fflush($fp);
+            flock($fp, LOCK_UN);
+        }
+        fclose($fp);
     }
 }
 
 /**
- * Session verification from Cookie or Bearer header
+ * Revoked session token store (Turso revoked_tokens table)
  */
-function getAuthenticatedUser($secret) {
+function ensureRevokedTokensTable() {
+    tursoQuery(
+        'CREATE TABLE IF NOT EXISTS revoked_tokens (jti TEXT PRIMARY KEY NOT NULL, revoked_at TEXT NOT NULL DEFAULT (CURRENT_TIMESTAMP), expires_at INTEGER NOT NULL)'
+    );
+    tursoQuery('CREATE INDEX IF NOT EXISTS idx_revoked_tokens_expires_at ON revoked_tokens(expires_at)');
+}
+
+function isTokenRevoked($jti) {
+    if (!$jti || !is_string($jti)) return true;
+    $res = tursoQuery('SELECT 1 FROM revoked_tokens WHERE jti = ? LIMIT 1', [$jti]);
+    if (isset($res['error'])) {
+        if (stripos($res['error'], 'no such table') !== false) {
+            ensureRevokedTokensTable();
+            return false;
+        }
+        error_log('[Klay Admin] revoked_tokens check failed: ' . $res['error']);
+        return true;
+    }
+    return !empty($res['rows']);
+}
+
+function revokeToken($jti, $expiresAt) {
+    if (!$jti || !is_string($jti)) return;
+    $exp = is_numeric($expiresAt) ? (int)$expiresAt : (time() + 86400);
+    $res = tursoQuery(
+        'INSERT OR REPLACE INTO revoked_tokens (jti, revoked_at, expires_at) VALUES (?, CURRENT_TIMESTAMP, ?)',
+        [$jti, $exp]
+    );
+    if (isset($res['error']) && stripos($res['error'], 'no such table') !== false) {
+        ensureRevokedTokensTable();
+        tursoQuery(
+            'INSERT OR REPLACE INTO revoked_tokens (jti, revoked_at, expires_at) VALUES (?, CURRENT_TIMESTAMP, ?)',
+            [$jti, $exp]
+        );
+    }
+    tursoQuery('DELETE FROM revoked_tokens WHERE expires_at < ?', [time()]);
+}
+
+function extractSessionToken() {
     $token = $_COOKIE['klay_admin_jwt'] ?? null;
     if (!$token) {
         $authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
@@ -299,9 +344,25 @@ function getAuthenticatedUser($secret) {
             $token = $matches[1];
         }
     }
+    return $token ?: null;
+}
 
+/**
+ * Session verification from Cookie or Bearer header
+ */
+function getAuthenticatedUser($secret) {
+    $token = extractSessionToken();
     if (!$token) return null;
-    return verifySessionToken($token, $secret);
+
+    $payload = verifySessionToken($token, $secret);
+    if (!$payload) return null;
+
+    $jti = $payload['jti'] ?? '';
+    if (!$jti || isTokenRevoked($jti)) {
+        return null;
+    }
+
+    return $payload;
 }
 
 // Route extraction
@@ -310,20 +371,10 @@ $path = parse_url($rawUri, PHP_URL_PATH) ?: '';
 $subpath = preg_replace('#^/api/admin/?#', '', $path);
 $subpath = trim((string)$subpath, '/');
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
-$clientIp = resolveClientIp();
+$clientIp = klayResolveClientIp();
 
 // 1. POST /api/admin/login
 if ($method === 'POST' && $subpath === 'login') {
-    $rate = checkRateLimit($clientIp);
-    if ($rate['limited']) {
-        http_response_code(429);
-        echo json_encode([
-            'ok' => false,
-            'error' => "Security Rate Limit Enforced. Try again in {$rate['retryAfter']}s."
-        ]);
-        exit;
-    }
-
     $raw = file_get_contents('php://input');
     $body = json_decode($raw, true) ?: [];
     $username = trim((string)($body['username'] ?? ''));
@@ -336,6 +387,18 @@ if ($method === 'POST' && $subpath === 'login') {
         exit;
     }
 
+    $rate = checkAndReserveRateLimit($clientIp);
+    if ($rate['limited']) {
+        header('Retry-After: ' . (int)$rate['retryAfter']);
+        http_response_code(429);
+        echo json_encode([
+            'ok' => false,
+            'error' => "Security Rate Limit Enforced. Try again in {$rate['retryAfter']}s."
+        ]);
+        exit;
+    }
+    $reservedTs = $rate['reservedTs'] ?? null;
+
     $res = tursoQuery(
         'SELECT id, username, password_hash, totp_secret FROM admin_users WHERE username = ?',
         [$username]
@@ -343,7 +406,6 @@ if ($method === 'POST' && $subpath === 'login') {
 
     $rows = $res['rows'] ?? [];
     if (empty($rows)) {
-        recordFailedAttempt($clientIp);
         http_response_code(401);
         echo json_encode(['ok' => false, 'error' => 'Invalid credentials. Access denied.']);
         exit;
@@ -351,7 +413,6 @@ if ($method === 'POST' && $subpath === 'login') {
 
     $user = $rows[0];
     if (!password_verify($password, $user['password_hash'])) {
-        recordFailedAttempt($clientIp);
         http_response_code(401);
         echo json_encode(['ok' => false, 'error' => 'Invalid credentials. Access denied.']);
         exit;
@@ -360,12 +421,12 @@ if ($method === 'POST' && $subpath === 'login') {
     // Check TOTP 2FA if configured
     if (!empty($user['totp_secret'])) {
         if (empty($totpCode)) {
+            releaseReservedAttempt($clientIp, $reservedTs);
             http_response_code(200);
             echo json_encode(['ok' => false, 'mfaRequired' => true]);
             exit;
         }
         if (!verifyTotp($user['totp_secret'], $totpCode)) {
-            recordFailedAttempt($clientIp);
             http_response_code(401);
             echo json_encode(['ok' => false, 'error' => 'Invalid authenticator code. Access denied.']);
             exit;
@@ -398,6 +459,14 @@ if ($method === 'POST' && $subpath === 'login') {
 
 // 2. POST /api/admin/logout
 if ($method === 'POST' && $subpath === 'logout') {
+    $token = extractSessionToken();
+    if ($token) {
+        $payload = verifySessionToken($token, $adminSecret);
+        if ($payload && !empty($payload['jti'])) {
+            revokeToken($payload['jti'], $payload['exp'] ?? (time() + 86400));
+        }
+    }
+
     setcookie('klay_admin_jwt', '', [
         'expires' => time() - 3600,
         'path' => '/',
@@ -445,17 +514,58 @@ if ($method === 'GET' && ($subpath === 'leads' || $subpath === 'leads/')) {
 // 4. PATCH /api/admin/leads/{id}
 if ($method === 'PATCH' && preg_match('#^leads/(.+)$#', $subpath, $matches)) {
     $leadId = trim(urldecode($matches[1]));
-    $raw = file_get_contents('php://input');
-    $body = json_decode($raw, true) ?: [];
+    if ($leadId === '') {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'error' => 'Lead ID is required']);
+        exit;
+    }
 
-    $status = isset($body['status']) ? trim((string)$body['status']) : null;
-    $notes = isset($body['notes']) ? trim((string)$body['notes']) : null;
+    $raw = file_get_contents('php://input');
+    $body = json_decode($raw, true);
+    if (!is_array($body)) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'error' => 'Invalid JSON payload']);
+        exit;
+    }
+
+    $validStatuses = ['New', 'Contacted', 'Proposal Sent', 'Converted', 'Archived'];
+    $hasStatus = array_key_exists('status', $body);
+    $status = $hasStatus && $body['status'] !== null ? trim((string)$body['status']) : null;
+    if ($hasStatus && !in_array($status, $validStatuses, true)) {
+        http_response_code(400);
+        echo json_encode([
+            'ok' => false,
+            'error' => 'Invalid status: must be one of New, Contacted, Proposal Sent, Converted, Archived'
+        ]);
+        exit;
+    }
+
+    $notes = array_key_exists('notes', $body) && $body['notes'] !== null ? trim((string)$body['notes']) : null;
+    if ($status === null && $notes === null) {
+        http_response_code(400);
+        echo json_encode(['ok' => false, 'error' => 'At least one of status or notes is required']);
+        exit;
+    }
+
     $now = gmdate('Y-m-d\TH:i:s.v\Z');
 
-    tursoQuery(
-        'UPDATE leads SET status = COALESCE(?, status), notes = COALESCE(?, notes), updated_at = ? WHERE id = ?',
-        [$status, $notes, $now, $leadId]
+    $res = tursoQuery(
+        'UPDATE leads SET status = COALESCE(?, status), notes = COALESCE(?, notes), updated_at = ? WHERE id = ? OR reference_number = ?',
+        [$status, $notes, $now, $leadId, $leadId]
     );
+
+    if (isset($res['error'])) {
+        error_log('[Klay Admin] Lead PATCH failed: ' . $res['error']);
+        http_response_code(502);
+        echo json_encode(['ok' => false, 'error' => 'Database update failed']);
+        exit;
+    }
+
+    if ((int)($res['affected'] ?? 0) === 0) {
+        http_response_code(404);
+        echo json_encode(['ok' => false, 'error' => 'Lead not found']);
+        exit;
+    }
 
     http_response_code(200);
     echo json_encode(['ok' => true, 'message' => 'Lead updated successfully']);

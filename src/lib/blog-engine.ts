@@ -1,6 +1,5 @@
 import { BLOG_POSTS } from '../content/blog/posts.ts';
 import type { BlogPostSummary } from '../content/blog/types.ts';
-import { fetchSanityArticles } from './sanity.ts';
 
 export interface CategoryPillar {
   id: string;
@@ -111,27 +110,10 @@ export function formatArticleDate(dateStr: string): string {
 }
 
 /**
- * Universal blog engine: returns all articles (local 101 articles + optional Sanity cloud posts).
+ * Universal blog engine: returns all articles (local 101 articles).
  */
 export function getAllArticles(): BlogPostSummary[] {
   return LOCAL_ARTICLES;
-}
-
-/**
- * Asynchronously loads combined articles including live Sanity posts.
- */
-export async function getUnifiedArticles(): Promise<BlogPostSummary[]> {
-  const sanityArticles = await fetchSanityArticles();
-  if (sanityArticles.length === 0) return LOCAL_ARTICLES;
-
-  // Merge Sanity on top of local (deduplicate by slug)
-  const map = new Map<string, BlogPostSummary>();
-  LOCAL_ARTICLES.forEach((a) => map.set(a.slug, a));
-  sanityArticles.forEach((a) => map.set(a.slug, a));
-
-  return Array.from(map.values()).sort(
-    (a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0)
-  );
 }
 
 /**

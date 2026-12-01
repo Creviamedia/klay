@@ -197,7 +197,9 @@ try {
       'name="description"',
       `<meta name="description" content="${escapeHtml(seo.description)}" />`
     );
-    const disableIndexing = process.env.VITE_ENABLE_ROBOTS_INDEX === 'false';
+    const disableIndexing =
+      process.env.VITE_ENABLE_ROBOTS_INDEX === 'false' ||
+      new URL(SITE_ORIGIN).host !== 'klayconsultants.com';
     html = replaceMeta(
       html,
       'name="robots"',

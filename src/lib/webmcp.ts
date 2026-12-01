@@ -1,4 +1,5 @@
 import type { ActivityTypeId, JurisdictionId, OfficeTypeId } from './calculator-engine';
+import { ROUTES } from './routes';
 
 export interface WebMcpToolDefinition {
   name: string;
@@ -28,7 +29,7 @@ const ALLOWED_ROUTES = new Set([
   '/',
   '/about/',
   '/services/',
-  '/bussines-setup-page/',
+  ROUTES.businessSetup,
   '/golden-visa/',
   '/cost-calculator/',
   '/blog/',

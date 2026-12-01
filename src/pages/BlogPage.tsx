@@ -56,31 +56,32 @@ export default function BlogPage() {
       try {
         const headers: Record<string, string> = { Accept: 'application/json' };
 
-        const res = await fetch('/api/admin/blogs', {
-          headers,
-          credentials: 'include',
-        });
+        let res = await fetch('/api/blogs', { headers });
+        if (res.status === 404) {
+          res = await fetch('/api/blogs.php', { headers });
+        }
         if (res.ok) {
           const data = await res.json();
           if (Array.isArray(data.blogs) && isMounted) {
-            const published = data.blogs
-              .filter((b: any) => b && (b.status === 'published' || !b.status))
-              .map((b: any) => ({
-                slug: b.slug,
-                title: b.title,
-                excerpt: b.excerpt || '',
-                date: b.date || new Date().toISOString().split('T')[0],
-                category: b.pillar || 'Company Setup & Strategy',
-                image:
-                  b.coverImage || b.cover_image || '/images/blog/dubai-executive-at-sunset.webp',
-                imageAlt: b.title,
-                metaTitle: b.title,
-                metaDescription: b.excerpt || '',
-                focusKeyword: b.pillar || '',
-              }));
+            const publishedRaw = data.blogs.filter(
+              (b: any) => b && (b.status === 'published' || !b.status)
+            );
+            const published = publishedRaw.map((b: any) => ({
+              slug: b.slug,
+              title: b.title,
+              excerpt: b.excerpt || '',
+              date: b.date || new Date().toISOString().split('T')[0],
+              category: b.pillar || 'Company Setup & Strategy',
+              image:
+                b.coverImage || b.cover_image || '/images/blog/dubai-executive-at-sunset.webp',
+              imageAlt: b.title,
+              metaTitle: b.title,
+              metaDescription: b.excerpt || '',
+              focusKeyword: b.pillar || '',
+            }));
             setDynamicArticles(published);
             try {
-              localStorage.setItem('klay_published_blogs', JSON.stringify(data.blogs));
+              localStorage.setItem('klay_published_blogs', JSON.stringify(publishedRaw));
             } catch {
               // Ignore
             }

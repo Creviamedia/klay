@@ -1,10 +1,12 @@
 import React from 'react';
 import { Image } from '@/components/ui/image';
-import { MapPin, Phone, Mail, Clock, MessageCircle } from 'lucide-react';
+import { Link } from '@/components/ui/link';
+import { ArrowUpRight, MapPin, Phone, Mail, Clock, MessageCircle } from 'lucide-react';
 import { CornerCrosshairs } from '@/components/ui/CornerCrosshairs';
 import { KlayLeadForm } from '@/components/forms/KlayLeadForm';
 import { COMPANY, IMAGES } from '@/lib/data';
 import { CONTACT_CHANNELS } from '@/lib/contact';
+import { ROUTES } from '@/lib/routes';
 
 export default function ContactPage() {
   return (
@@ -48,7 +50,7 @@ export default function ContactPage() {
               </div>
 
               {/* VIP WhatsApp Direct Button */}
-              <div className="mt-8">
+              <div className="mt-8 space-y-4">
                 <a
                   href={CONTACT_CHANNELS.whatsappUrl}
                   target="_blank"
@@ -58,6 +60,16 @@ export default function ContactPage() {
                   <MessageCircle className="w-4 h-4 text-brand-green" />
                   <span>Message Us Directly on WhatsApp</span>
                 </a>
+                <p className="text-xs text-text-secondary-dark">
+                  Want an instant fee estimate before booking?{' '}
+                  <Link
+                    href={ROUTES.costCalculator}
+                    className="font-semibold text-brand-navy underline decoration-brand-green underline-offset-4 hover:text-brand-green"
+                  >
+                    Try our Dubai Setup Cost Calculator
+                  </Link>
+                  .
+                </p>
               </div>
             </div>
 
@@ -68,8 +80,8 @@ export default function ContactPage() {
                 <KlayLeadForm
                   variant="light"
                   source="contact-page"
-                  title="Send An Inquiry"
-                  subtitle="Fill out your details below and a senior advisor will reach out."
+                  title="Request a Fixed-Fee Proposal"
+                  subtitle="Share your setup or residency goals to receive a tailored jurisdiction & cost roadmap within 1 business day."
                   eyebrow="LEGAL ADVISORY DESK"
                 />
               </div>
@@ -168,6 +180,86 @@ export default function ContactPage() {
                 GST / UTC+4 Zone
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          SECTION 2.5: Direct Advisory Pathways (Internal Cross-Links)
+          ========================================================================= */}
+      <section className="py-12 md:py-16 bg-white border-b border-[#0C2D48]/10">
+        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+          <div className="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <span className="text-xs font-mono uppercase tracking-widest text-brand-green font-semibold block mb-2">
+                EXPLORE BEFORE YOUR CALL
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-heading font-medium tracking-tight text-[#0C2D48]">
+                Direct UAE Advisory Pathways
+              </h2>
+            </div>
+            <Link
+              href={ROUTES.blog}
+              className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-[#0C2D48] hover:text-[#22C55E]"
+            >
+              <span>Browse All UAE Guides</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              {
+                tag: 'INCORPORATION',
+                title: 'UAE Business Setup',
+                description:
+                  'Compare Mainland, Free Zone and Offshore licences with fixed-fee structuring.',
+                href: ROUTES.businessSetup,
+              },
+              {
+                tag: '10-YEAR RESIDENCY',
+                title: 'UAE Golden Visa',
+                description:
+                  'Review AED 2M property, entrepreneur and AED 30K+ salary eligibility pathways.',
+                href: ROUTES.goldenVisa,
+              },
+              {
+                tag: 'INSTANT ESTIMATE',
+                title: 'Cost Calculator',
+                description:
+                  'Model Meydan, IFZA, DMCC and Mainland setup fees before your consultation.',
+                href: ROUTES.costCalculator,
+              },
+              {
+                tag: 'PRACTICE AREAS',
+                title: 'Advisory Services',
+                description:
+                  'Corporate banking, FTA tax compliance, DIFC wills and ongoing PRO support.',
+                href: ROUTES.services,
+              },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="group border border-[#0C2D48]/10 bg-[#FBFBFB] p-6 flex flex-col justify-between transition-all hover:border-brand-green/60 hover:bg-white hover:shadow-sm"
+              >
+                <div>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-brand-green font-semibold">
+                    {item.tag}
+                  </span>
+                  <h3 className="mt-2 text-base font-heading font-semibold text-[#0C2D48]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-xs text-[#0C2D48]/70 leading-relaxed">
+                    {item.description}
+                  </p>
+                </div>
+                <span className="mt-4 inline-flex items-center gap-1 text-[11px] font-mono uppercase tracking-wider text-[#0C2D48] group-hover:text-brand-green">
+                  <span>View Details</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>

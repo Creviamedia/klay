@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useSearchParams } from 'react-router-dom';
 import {
+  ArrowUpRight,
   BriefcaseBusiness,
   Building2,
   Check,
@@ -22,7 +23,7 @@ import { NumberedAccordion } from '@/components/ui/NumberedAccordion';
 import { AtmosphericBanner } from '@/components/ui/AtmosphericBanner';
 import { Link } from '@/components/ui/link';
 import { GOLDEN_VISA_FAQS as faqItems } from '@/lib/faqs';
-import { ROUTES } from '@/lib/routes';
+import { getBlogArticleRoute, ROUTES } from '@/lib/routes';
 import { PrototypeSwitcher, type VariantOption } from '@/components/calculator/PrototypeSwitcher';
 import { VariantA_Dossier } from '@/components/golden-visa/variants/VariantA_Dossier';
 import { VariantB_Matrix } from '@/components/golden-visa/variants/VariantB_Matrix';
@@ -366,11 +367,11 @@ export default function GoldenVisaPage() {
                 eligibility, legal structuring, documentation and institutional next steps.
               </p>
               <div className="mt-8 flex flex-col gap-4 sm:flex-row">
-                <EquitifyButton href={ROUTES.contact} variant="green" size="lg">
-                  DISCUSS YOUR ELIGIBILITY
+                <EquitifyButton to={ROUTES.contact} variant="green" size="lg">
+                  BOOK ELIGIBILITY CONSULTATION
                 </EquitifyButton>
-                <EquitifyButton href={ROUTES.contact} variant="outline" size="lg">
-                  SPEAK TO LEGAL TEAM
+                <EquitifyButton href="#qualification-explorer" variant="outline" size="lg">
+                  CHECK 30-SEC PATHWAY QUIZ
                 </EquitifyButton>
               </div>
               <p className="mt-6 text-xs leading-relaxed text-white/40">
@@ -670,7 +671,15 @@ export default function GoldenVisaPage() {
               </div>
               <p className="mt-6 text-sm text-[#0C2D48]/70">
                 Government application fees, medical exams, Emirates ID processing, and advisory
-                retainers are distinct and structured cleanly in our initial proposal.
+                retainers are distinct and structured cleanly in our initial proposal. Qualifying via
+                company ownership?{' '}
+                <Link
+                  href={ROUTES.costCalculator}
+                  className="font-semibold text-[#0C2D48] underline decoration-[#22C55E] underline-offset-4 hover:text-[#22C55E]"
+                >
+                  Estimate your UAE business setup costs
+                </Link>
+                .
               </p>
             </div>
           </div>
@@ -910,6 +919,75 @@ export default function GoldenVisaPage() {
           <NumberedAccordion
             items={faqItems.map((item, i) => ({ number: String(i + 1).padStart(2, '0'), ...item }))}
           />
+        </div>
+      </section>
+
+      {/* 11.5 RELATED ADVISORY & GUIDES */}
+      <section className="border-t border-[#0C2D48]/10 bg-white py-16 lg:py-20">
+        <div className="mx-auto max-w-[1440px] px-6 lg:px-12">
+          <div className="mb-10 max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#22C55E]">
+              Integrated Structuring
+            </p>
+            <h2 className="mt-2 font-heading text-2xl font-medium tracking-tight text-[#0C2D48] sm:text-3xl">
+              Explore Related UAE Advisory &amp; Guides
+            </h2>
+          </div>
+
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                label: 'Company Formation',
+                title: 'UAE Business Setup',
+                description:
+                  'Align your Mainland or Free Zone entity and trade licence with Golden Visa ownership rules.',
+                href: ROUTES.businessSetup,
+              },
+              {
+                label: 'Cost Estimator',
+                title: 'Setup Cost Calculator',
+                description:
+                  'Estimate first-year UAE licence, office and visa costs in AED and USD in 60 seconds.',
+                href: ROUTES.costCalculator,
+              },
+              {
+                label: 'Corporate Advisory',
+                title: 'UAE Advisory Services',
+                description:
+                  'Explore corporate bank account onboarding, tax compliance and legal structuring.',
+                href: ROUTES.services,
+              },
+              {
+                label: '2026 Deep Dive',
+                title: 'Golden Visa Cost & Rules Guide',
+                description:
+                  'Read our detailed guide covering AED 2M property, entrepreneur and salary thresholds.',
+                href: getBlogArticleRoute('uae-golden-visa-2026-eligibility-cost-application-guide'),
+              },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="group flex flex-col justify-between border border-[#0C2D48]/10 bg-[#FBFBFB] p-6 transition-all hover:border-[#22C55E]/60 hover:bg-white hover:shadow-sm"
+              >
+                <div>
+                  <span className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#22C55E]">
+                    {item.label}
+                  </span>
+                  <h3 className="mt-2 text-lg font-semibold text-[#0C2D48] group-hover:text-[#0C2D48]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[#0C2D48]/70">
+                    {item.description}
+                  </p>
+                </div>
+                <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-[#0C2D48] group-hover:text-[#22C55E]">
+                  Explore
+                  <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                </span>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 

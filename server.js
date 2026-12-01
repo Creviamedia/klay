@@ -200,22 +200,6 @@ app.all('/api/mcp', (request, response) => {
 });
 
 const { processIntakeLead } = require('./netlify/functions/lead-intake-core.cjs');
-
-app.post('/api/leads', async (request, response) => {
-  const clientIp =
-    request.headers['x-forwarded-for']?.toString().split(',')[0].trim() ||
-    request.socket.remoteAddress ||
-    'unknown';
-
-  const result = await processIntakeLead(request.body, {
-    clientIp,
-    platform: 'express',
-    dataDir: path.join(__dirname, 'data'),
-  });
-
-  return response.status(result.statusCode).json(result.body);
-});
-
 const {
   resolveClientIp,
   requireAdminAuth,
@@ -227,6 +211,38 @@ const {
   handlePostBlog,
   handleDeleteBlog,
 } = require('./netlify/functions/admin-core.cjs');
+
+app.post('/api/leads', async (request, response) => {
+  const clientIp = resolveClientIp(request);
+
+  const result = await processIntakeLead(request.body, {
+    clientIp,
+    platform: 'express',
+    dataDir: path.join(__dirname, 'data'),
+  });
+
+  return response.status(result.statusCode).json(result.body);
+});
+
+// Public Published Blogs Endpoint
+app.get('/api/blogs', async (request, response) => {
+  try {
+    const result = await Promise.resolve(
+      handleGetBlogs({ useTurso: Boolean(process.env.TURSO_DATABASE_URL) })
+    );
+    const allBlogs = Array.isArray(result?.body?.blogs) ? result.body.blogs : [];
+    const slugFilter = typeof request.query?.slug === 'string' ? request.query.slug.trim() : '';
+    const publishedBlogs = allBlogs.filter((blog) => {
+      if (!blog || blog.status !== 'published') return false;
+      if (slugFilter && blog.slug !== slugFilter) return false;
+      return true;
+    });
+    return response.status(200).json({ ok: true, blogs: publishedBlogs });
+  } catch (error) {
+    console.error('[GET /api/blogs] Failed to load published blogs:', error.message);
+    return response.status(500).json({ ok: false, error: 'Failed to load published articles' });
+  }
+});
 
 // Admin Authentication & Session routes
 app.post('/api/admin/login', async (request, response) => {
@@ -257,29 +273,61 @@ function requireAdmin(request, response, next) {
 }
 
 // Protected Admin API Endpoints
-app.get('/api/admin/leads', requireAdmin, (request, response) => {
-  const result = handleGetLeads(request.query);
-  return response.status(result.statusCode).json(result.body);
+app.get('/api/admin/leads', requireAdmin, async (request, response, next) => {
+  try {
+    const result = await Promise.resolve(
+      handleGetLeads(request.query, { useTurso: Boolean(process.env.TURSO_DATABASE_URL) })
+    );
+    return response.status(result.statusCode).json(result.body);
+  } catch (error) {
+    return next(error);
+  }
 });
 
-app.patch('/api/admin/leads/:id', requireAdmin, (request, response) => {
-  const result = handlePatchLead(request.params.id, request.body);
-  return response.status(result.statusCode).json(result.body);
+app.patch('/api/admin/leads/:id', requireAdmin, async (request, response, next) => {
+  try {
+    const result = await Promise.resolve(
+      handlePatchLead(request.params.id, request.body, {
+        useTurso: Boolean(process.env.TURSO_DATABASE_URL),
+      })
+    );
+    return response.status(result.statusCode).json(result.body);
+  } catch (error) {
+    return next(error);
+  }
 });
 
-app.get('/api/admin/blogs', requireAdmin, (request, response) => {
-  const result = handleGetBlogs();
-  return response.status(result.statusCode).json(result.body);
+app.get('/api/admin/blogs', requireAdmin, async (_request, response, next) => {
+  try {
+    const result = await Promise.resolve(
+      handleGetBlogs({ useTurso: Boolean(process.env.TURSO_DATABASE_URL) })
+    );
+    return response.status(result.statusCode).json(result.body);
+  } catch (error) {
+    return next(error);
+  }
 });
 
-app.post('/api/admin/blogs', requireAdmin, (request, response) => {
-  const result = handlePostBlog(request.body);
-  return response.status(result.statusCode).json(result.body);
+app.post('/api/admin/blogs', requireAdmin, async (request, response, next) => {
+  try {
+    const result = await Promise.resolve(
+      handlePostBlog(request.body, { useTurso: Boolean(process.env.TURSO_DATABASE_URL) })
+    );
+    return response.status(result.statusCode).json(result.body);
+  } catch (error) {
+    return next(error);
+  }
 });
 
-app.delete('/api/admin/blogs/:slug', requireAdmin, (request, response) => {
-  const result = handleDeleteBlog(request.params.slug);
-  return response.status(result.statusCode).json(result.body);
+app.delete('/api/admin/blogs/:slug', requireAdmin, async (request, response, next) => {
+  try {
+    const result = await Promise.resolve(
+      handleDeleteBlog(request.params.slug, { useTurso: Boolean(process.env.TURSO_DATABASE_URL) })
+    );
+    return response.status(result.statusCode).json(result.body);
+  } catch (error) {
+    return next(error);
+  }
 });
 
 app.use('/api', (_request, response) => {

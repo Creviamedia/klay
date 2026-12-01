@@ -10,44 +10,85 @@
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
 
-// Security Headers & CORS
-$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-$allowedOrigins = [
-    'https://klayconsultants.com',
-    'https://www.klayconsultants.com',
-    'https://uat.klayconsultants.com',
-    'https://staging.klayconsultants.com',
-    'http://localhost:5173',
-    'http://localhost:3000'
-];
+require_once __DIR__ . '/bootstrap.php';
 
-if (in_array($origin, $allowedOrigins, true)) {
-    header("Access-Control-Allow-Origin: {$origin}");
-    header('Access-Control-Allow-Credentials: true');
-} else {
-    header('Access-Control-Allow-Origin: *');
+function enforceLeadRateLimit($ip) {
+    $window = 15 * 60;
+    $maxRequests = 20;
+    $now = time();
+    $file = sys_get_temp_dir() . '/klay_leads_rate_' . md5($ip) . '.json';
+
+    $fp = @fopen($file, 'c+');
+    if (!$fp) {
+        return ['limited' => false, 'retryAfter' => 0];
+    }
+
+    $result = ['limited' => false, 'retryAfter' => 0];
+    if (flock($fp, LOCK_EX)) {
+        $raw = stream_get_contents($fp);
+        $decoded = json_decode((string)$raw, true);
+        $timestamps = [];
+        if (is_array($decoded)) {
+            $timestamps = array_values(array_filter($decoded, function ($t) use ($now, $window) {
+                return is_int($t) && ($now - $t) < $window;
+            }));
+        }
+
+        if (count($timestamps) >= $maxRequests) {
+            $oldest = min($timestamps);
+            $retryAfter = max(1, ($oldest + $window) - $now);
+            $result = ['limited' => true, 'retryAfter' => $retryAfter];
+        } else {
+            $timestamps[] = $now;
+            ftruncate($fp, 0);
+            rewind($fp);
+            fwrite($fp, json_encode($timestamps));
+            fflush($fp);
+        }
+        flock($fp, LOCK_UN);
+    }
+    fclose($fp);
+    return $result;
 }
 
-header('Access-Control-Allow-Methods: POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With');
-header('Content-Type: application/json; charset=utf-8');
-
-// Handle CORS Preflight
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(204);
-    exit;
-}
+$secrets = klayLoadSecrets();
+klayApplyCors(
+    $secrets,
+    'POST, OPTIONS',
+    'Content-Type, Authorization, X-Requested-With',
+    true,
+    'success'
+);
 
 // Only POST allowed
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     http_response_code(405);
     echo json_encode(['success' => false, 'error' => 'Method Not Allowed']);
     exit;
 }
 
+// File-backed per-IP sliding-window rate limit (20 requests / 15 min)
+$clientIp = klayResolveClientIp();
+$rateLimit = enforceLeadRateLimit($clientIp);
+if ($rateLimit['limited']) {
+    header('Retry-After: ' . (int)$rateLimit['retryAfter']);
+    http_response_code(429);
+    echo json_encode([
+        'success' => false,
+        'error' => 'Too many requests. Please try again later.',
+        'retryAfter' => (int)$rateLimit['retryAfter'],
+    ]);
+    exit;
+}
+
 // Read raw JSON body
 $rawBody = file_get_contents('php://input');
-$data = json_decode($rawBody, true);
+if (strlen((string)$rawBody) > 32768) {
+    http_response_code(413);
+    echo json_encode(['success' => false, 'error' => 'Payload too large']);
+    exit;
+}
+$data = json_decode((string)$rawBody, true);
 
 if (!is_array($data)) {
     http_response_code(400);
@@ -143,8 +184,9 @@ foreach ($vaultDirs as $vaultPath) {
 }
 
 // Tier 2: Turso Cloud LibSQL HTTP Pipeline
-$tursoUrl = 'https://klay-db-klayconsultant.aws-eu-central-1.turso.io/v2/pipeline';
-$tursoToken = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTQ4MjMyMDYsImlkIjoiMDFhMWUzY2MtOTYwMS03NmRmLWI3ZmQtYWI5ZjJiMzlkZGNhIiwia2lkIjoieVdMUFZUdmU4MXVJakVaUEVDTWdFUzZOcTdvTjV6cVZYeXZJWk5kcnEzZyIsInJpZCI6IjhhMDkwZTQxLTcxN2MtNGMyMC05NDdiLTVmNmE1MWUwOTYxNyJ9.7iakZdSFmOzxjBbh73PM514YJB0WfVuVAIfems3VreNPyX4J7mCJkGH3iwdYAyS3BFz7p7D1O1eqDzEBV8ksBg';
+$tursoCfg = klayGetTursoConfig($secrets);
+$tursoUrl = $tursoCfg['url'];
+$tursoToken = $tursoCfg['token'];
 
 $sql = "INSERT INTO leads (id, reference_number, timestamp, name, email, phone, budget, jurisdiction, activity, timeline, visa_count, notes, source, platform, status, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
@@ -184,42 +226,86 @@ $pipelinePayload = json_encode([
 $tursoSuccess = false;
 if (function_exists('curl_init')) {
     $ch = curl_init($tursoUrl);
-    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ch, CURLOPT_POST, true);
-    curl_setopt($ch, CURLOPT_POSTFIELDS, $pipelinePayload);
-    curl_setopt($ch, CURLOPT_HTTPHEADER, [
-        'Authorization: Bearer ' . $tursoToken,
-        'Content-Type: application/json'
-    ]);
-    curl_setopt($ch, CURLOPT_TIMEOUT, 6);
+    if ($ch !== false) {
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_POSTFIELDS, $pipelinePayload);
+        curl_setopt($ch, CURLOPT_HTTPHEADER, [
+            'Authorization: Bearer ' . $tursoToken,
+            'Content-Type: application/json'
+        ]);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 6);
 
-    $tursoResponse = curl_exec($ch);
-    $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
+        $tursoResponse = curl_exec($ch);
+        $tursoErrno = curl_errno($ch);
+        $tursoErr = $tursoErrno ? curl_error($ch) : '';
+        $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
 
-    if ($httpCode === 200 && $tursoResponse) {
-        $resObj = json_decode($tursoResponse, true);
-        if (isset($resObj['results'][0]['type']) && $resObj['results'][0]['type'] === 'ok') {
-            $tursoSuccess = true;
+        if ($tursoErrno !== 0) {
+            error_log("[Klay Turso] Lead insert failed (curl errno {$tursoErrno}: {$tursoErr}) for ref {$refNum}");
+        } elseif ($httpCode === 200 && $tursoResponse) {
+            $resObj = json_decode($tursoResponse, true);
+            if (isset($resObj['results'][0]['type']) && $resObj['results'][0]['type'] === 'ok') {
+                $tursoSuccess = true;
+            } else {
+                error_log("[Klay Turso] Lead insert returned non-ok pipeline result for ref {$refNum}");
+            }
+        } else {
+            error_log("[Klay Turso] Lead insert returned HTTP {$httpCode} for ref {$refNum}");
         }
     }
 }
 
 // Tier 3: Private ntfy Push Alert (strips PII, reference only)
 if (function_exists('curl_init')) {
-    $ntfyTopic = getenv('NTFY_LEAD_TOPIC') ?: 'klay_leads_2026';
-    $ntfyCh = curl_init("https://ntfy.sh/{$ntfyTopic}");
-    curl_setopt($ntfyCh, CURLOPT_RETURNTRANSFER, true);
-    curl_setopt($ntfyCh, CURLOPT_POST, true);
-    curl_setopt($ntfyCh, CURLOPT_POSTFIELDS, "New intake dossier received. Reference: {$refNum}");
-    curl_setopt($ntfyCh, CURLOPT_HTTPHEADER, [
-        'Title: New Intake Dossier',
-        'Tags: briefcase,incoming_envelope',
-        'Priority: 4'
-    ]);
-    curl_setopt($ntfyCh, CURLOPT_TIMEOUT, 3);
-    @curl_exec($ntfyCh);
-    @curl_close($ntfyCh);
+    $ntfyEndpoint = null;
+    $ntfyTopicUrl = klayGetSecret($secrets, ['NTFY_TOPIC_URL', 'ntfyTopicUrl']);
+    if ($ntfyTopicUrl !== null) {
+        $parsedNtfy = parse_url($ntfyTopicUrl);
+        if (!empty($parsedNtfy['scheme']) && strtolower($parsedNtfy['scheme']) === 'https' && !empty($parsedNtfy['host'])) {
+            $ntfyEndpoint = $ntfyTopicUrl;
+        } else {
+            error_log("[Klay ntfy] Invalid NTFY_TOPIC_URL scheme/host; skipping alert for ref {$refNum}");
+        }
+    } else {
+        $ntfyTopic = klayGetSecret($secrets, ['NTFY_LEAD_TOPIC', 'ntfyLeadTopic', 'ntfyTopic']);
+        if ($ntfyTopic === null) {
+            // shortcut: fallback kept until hostinger klay-secrets.php is uploaded, remove after rotation
+            $ntfyTopic = 'klay_leads_2026';
+        }
+        if (stripos($ntfyTopic, 'https://') === 0) {
+            $ntfyEndpoint = $ntfyTopic;
+        } else {
+            $ntfyEndpoint = 'https://ntfy.sh/' . rawurlencode(ltrim($ntfyTopic, '/'));
+        }
+    }
+
+    if ($ntfyEndpoint !== null) {
+        $ntfyCh = curl_init($ntfyEndpoint);
+        if ($ntfyCh !== false) {
+            curl_setopt($ntfyCh, CURLOPT_RETURNTRANSFER, true);
+            curl_setopt($ntfyCh, CURLOPT_POST, true);
+            curl_setopt($ntfyCh, CURLOPT_POSTFIELDS, "New intake dossier received. Reference: {$refNum}");
+            curl_setopt($ntfyCh, CURLOPT_HTTPHEADER, [
+                'Title: New Intake Dossier',
+                'Tags: briefcase,incoming_envelope',
+                'Priority: 4'
+            ]);
+            curl_setopt($ntfyCh, CURLOPT_TIMEOUT, 3);
+            $ntfyResponse = curl_exec($ntfyCh);
+            $ntfyErrno = curl_errno($ntfyCh);
+            $ntfyErr = $ntfyErrno ? curl_error($ntfyCh) : '';
+            $ntfyHttpCode = (int)curl_getinfo($ntfyCh, CURLINFO_HTTP_CODE);
+            curl_close($ntfyCh);
+
+            if ($ntfyErrno !== 0) {
+                error_log("[Klay ntfy] Alert failed (curl errno {$ntfyErrno}: {$ntfyErr}) for ref {$refNum}");
+            } elseif ($ntfyHttpCode < 200 || $ntfyHttpCode >= 300 || $ntfyResponse === false) {
+                error_log("[Klay ntfy] Alert returned HTTP {$ntfyHttpCode} for ref {$refNum}");
+            }
+        }
+    }
 }
 
 // Return 201 Created
