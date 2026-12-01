@@ -1,4 +1,4 @@
-import { chromium } from 'playwright';
+import { chromium } from 'playwright-core';
 import path from 'path';
 
 const ARTIFACT_DIR = '/Users/hayaat/.gemini/antigravity/brain/5c696a02-b0a4-4d25-8bf2-358775773480';
@@ -7,7 +7,7 @@ const BASE_URL = 'http://localhost:5173';
 const routes = [
   { name: 'golden_visa', path: '/golden-visa/' },
   { name: 'services', path: '/services/' },
-  { name: 'business_setup', path: '/bussines-setup-page/' },
+  { name: 'business_setup', path: '/business-setup/' },
   { name: 'cost_calculator', path: '/cost-calculator/' },
   { name: 'contact', path: '/contact-us/' },
   { name: 'about', path: '/about/' },
