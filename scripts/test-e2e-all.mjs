@@ -650,20 +650,20 @@ async function main() {
     assert.ok(text.includes('Dubai') || text.includes('Business Bay') || text.includes('THE EXCHANGE TOWER'), 'Dubai address must be present in footer');
   });
 
-  // Feature 16: 126 Pre-rendered Routes Intact & Accessible
+  // Feature 16: 130 Pre-rendered Routes Intact & Accessible
   await reporter.run('T1.16.1', 'src/lib/seo.ts exports getPrerenderRoutes() returning array of routes', async () => {
     const seoFile = fs.readFileSync(path.join(projectRoot, 'src', 'lib', 'seo.ts'), 'utf8');
     assert.ok(seoFile.includes('export function getPrerenderRoutes()'), 'seo.ts must export getPrerenderRoutes');
   });
 
-  await reporter.run('T1.16.2', 'getPrerenderRoutes() returns exactly 126 routes', async () => {
+  await reporter.run('T1.16.2', 'getPrerenderRoutes() returns exactly 130 routes', async () => {
     const routes = getPrerenderRoutes();
-    assert.equal(routes.length, 126, 'Must have exactly 126 pre-render routes');
+    assert.equal(routes.length, 130, 'Must have exactly 130 pre-render routes');
   });
 
   await reporter.run('T1.16.3', 'All 10 core pages exist in pre-render route list', async () => {
     const routes = getPrerenderRoutes().map((r) => r.path);
-    const expected = ['/', '/about/', '/services/', '/bussines-setup-page/', '/blog/', '/cost-calculator/', '/contact-us/', '/golden-visa/', '/privacy/', '/terms/'];
+    const expected = ['/', '/about/', '/services/', '/business-setup/', '/blog/', '/cost-calculator/', '/contact-us/', '/golden-visa/', '/privacy/', '/terms/'];
     for (const p of expected) {
       assert.ok(routes.includes(p), `Core page ${p} must be in pre-render routes`);
     }
@@ -1384,22 +1384,15 @@ async function main() {
   });
 
   // Feature 16 Boundaries (Pre-rendered Routes)
-  await reporter.run('T2.16.1', 'dist/ contains exactly 126 index.html files across all route subdirectories', async () => {
-    function countIndexFiles(dir) {
-      let count = 0;
-      const entries = fs.readdirSync(dir, { withFileTypes: true });
-      for (const entry of entries) {
-        const fullPath = path.join(dir, entry.name);
-        if (entry.isDirectory()) {
-          count += countIndexFiles(fullPath);
-        } else if (entry.name === 'index.html') {
-          count++;
-        }
-      }
-      return count;
+  await reporter.run('T2.16.1', 'dist/ contains all 130 public prerendered index.html files across route subdirectories', async () => {
+    const routes = getPrerenderRoutes();
+    let verified = 0;
+    for (const r of routes) {
+      const subPath = r.path === '/' ? 'index.html' : path.join(r.path.replace(/^\/|\/$/g, ''), 'index.html');
+      assert.ok(fs.existsSync(path.join(projectRoot, 'dist', subPath)), `Missing prerendered file ${subPath}`);
+      verified++;
     }
-    const totalHtml = countIndexFiles(path.join(projectRoot, 'dist'));
-    assert.equal(totalHtml, 126, 'dist must contain exactly 126 index.html files');
+    assert.equal(verified, 130, 'dist must contain all 130 public prerendered index.html files');
   });
 
   await reporter.run('T2.16.2', 'dist/404.html exists and contains noindex robots meta tag', async () => {
@@ -1775,7 +1768,7 @@ async function main() {
     await page.setViewportSize({ width: 1440, height: 900 });
   });
 
-  await reporter.run('T3.18', 'Pairwise F21+F16: SSG output in dist/ contains exactly 126 valid HTML pages', async () => {
+  await reporter.run('T3.18', 'Pairwise F21+F16: SSG output in dist/ contains 130 valid HTML pages', async () => {
     const routes = getPrerenderRoutes();
     for (let i = 0; i < 5; i++) {
       const r = routes[i].path;

@@ -584,24 +584,25 @@ try {
     await textarea.fill(TEST_ARTICLE_CONTENT);
     await page.waitForTimeout(400);
 
-    // Verify preview renders parsed H2, H3, table and list
+    // Verify preview renders parsed H2, H3, table and list inside MarkdownArticleContent
     const previewContainer = page
       .locator('div:has-text("1:1 Live Consumer Preview")')
       .locator('..')
       .locator('..');
-    const previewH2 = await previewContainer.locator('h2').first().textContent();
+    const markdownContainer = previewContainer.locator('.border-t .space-y-5').first();
+    const previewH2 = await markdownContainer.locator('h2').first().textContent();
     assert.ok(
       previewH2?.includes('Executive Overview'),
       `Live preview H2 must render, got: ${previewH2}`
     );
 
-    const previewH3 = await previewContainer.locator('h3').first().textContent();
+    const previewH3 = await markdownContainer.locator('h3').first().textContent();
     assert.ok(
       previewH3?.includes('Regulatory Matrix'),
       `Live preview H3 must render, got: ${previewH3}`
     );
 
-    const hasTable = await previewContainer.locator('table').count();
+    const hasTable = await markdownContainer.locator('table').count();
     assert.ok(hasTable >= 1, 'Live preview must render parsed markdown table');
 
     passTest('3.4 Markdown editor updates 1:1 Live Consumer Preview in real-time');

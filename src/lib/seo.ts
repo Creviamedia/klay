@@ -90,35 +90,6 @@ const serviceSeo: Record<string, { title: string; description: string; keyword: 
 
 const defaultImage = `${SITE_ORIGIN}/images/og-default.jpg`;
 
-const pageSeoOverrides: Record<
-  string,
-  {
-    title: string;
-    description: string;
-    keyword?: string;
-    openGraphTitle?: string;
-  }
-> = {
-  '/business-setup': {
-    title: 'UAE Business Setup & Company Formation | Klay Consultants',
-    description:
-      'Start your UAE business with clarity. Choose Mainland, Free Zone or Offshore, then complete licensing, visas and corporate banking with Klay Consultants.',
-    keyword: 'UAE Business Setup',
-  },
-  '/golden-visa': {
-    title: 'UAE Golden Visa 2026: Eligibility & Costs | Klay Consultants',
-    description:
-      'Apply for the 10-year UAE Golden Visa via AED 2M property, business ownership or AED 30K+ salary. Lawyer-led eligibility review, filing & Emirates ID support.',
-    keyword: 'UAE Golden Visa',
-  },
-  '/contact-us': {
-    title: 'Book Dubai Business Setup Consultation | Klay Consultants',
-    description:
-      'Speak with Klay Consultants in Business Bay, Dubai for a same-day company formation quote, UAE Golden Visa eligibility check, or corporate banking consultation.',
-    keyword: 'Contact Business Setup Consultants Dubai',
-  },
-};
-
 const MONTHS: Record<string, string> = {
   jan: '01',
   feb: '02',
@@ -213,19 +184,17 @@ export function getPageSeo(pathname: string): PageSeo {
     };
   }
 
-  const staticMetadata =
-    pageSeoOverrides[path] ??
-    (
-      pageSeo as Record<
-        string,
-        {
-          title: string;
-          description: string;
-          keyword?: string;
-          openGraphTitle?: string;
-        }
-      >
-    )[path];
+  const staticMetadata = (
+    pageSeo as Record<
+      string,
+      {
+        title: string;
+        description: string;
+        keyword?: string;
+        openGraphTitle?: string;
+      }
+    >
+  )[path];
   if (staticMetadata) return fromRecord(path, staticMetadata);
 
   const blogPage = findBlogPage(path);
