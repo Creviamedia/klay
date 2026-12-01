@@ -292,13 +292,33 @@ test('3.1 normalizePhoneForWhatsApp normalizes UAE local 05... to 9715...', () =
   assert.strictEqual(normalizePhoneForWhatsApp(''), '');
 });
 
-// Create fresh database for full 159-seed verification
+// Create isolated fixture JSONL & fresh database for full 159-seed verification
+const seedFixturePath = path.join(testDbDir, 'fixture-leads.jsonl');
+const fixtureLines = [];
+for (let i = 0; i < 159; i++) {
+  const isBurst = i >= 6 && i <= 14;
+  fixtureLines.push(
+    JSON.stringify({
+      id: `KLAY-FIXTURE-${String(i + 1).padStart(4, '0')}`,
+      referenceNumber: `KLAY-FIXTURE-${String(i + 1).padStart(4, '0')}`,
+      timestamp: `2026-11-15T10:${String(i % 60).padStart(2, '0')}:00.000Z`,
+      name: isBurst ? 'Burst Lead 0' : `Fixture Client ${i + 1}`,
+      email: `client${i + 1}@example.com`,
+      phone: isBurst ? '0501234567' : `+971 50 100 ${String(1000 + i)}`,
+      jurisdiction: i % 4 === 0 ? 'ADGM' : i % 3 === 0 ? 'DIFC' : 'Free Zone',
+      activity: 'Corporate Structuring',
+      status: i % 5 === 0 ? 'Contacted' : 'New',
+    })
+  );
+}
+fs.writeFileSync(seedFixturePath, fixtureLines.join('\n') + '\n', 'utf8');
+
 const seedDbPath = path.join(testDbDir, 'seed-klay.db');
 const seedClient = createClient({ url: `file:${seedDbPath}` });
 await initTursoSchema(seedClient);
 
-await testAsync('3.2 seedHistoricalLeads migrates 159 rows from data/leads.jsonl', async () => {
-  const result = await seedHistoricalLeads(seedClient);
+await testAsync('3.2 seedHistoricalLeads migrates 159 rows from fixture JSONL', async () => {
+  const result = await seedHistoricalLeads(seedClient, seedFixturePath);
   assert.strictEqual(result.skipped, false);
   assert.strictEqual(result.seeded, 159);
 
@@ -307,7 +327,7 @@ await testAsync('3.2 seedHistoricalLeads migrates 159 rows from data/leads.jsonl
 });
 
 await testAsync('3.3 seedHistoricalLeads is idempotent on re-execution', async () => {
-  const reRunResult = await seedHistoricalLeads(seedClient);
+  const reRunResult = await seedHistoricalLeads(seedClient, seedFixturePath);
   assert.strictEqual(reRunResult.skipped, true);
   assert.strictEqual(reRunResult.seeded, 0);
 

@@ -116,22 +116,30 @@ export async function flushPendingIntakes(): Promise<number> {
     const list = JSON.parse(raw);
     if (!Array.isArray(list) || list.length === 0) return 0;
 
+    const candidateEndpoints = getCandidateEndpoints();
     const remaining: typeof list = [];
     let synced = 0;
 
     for (const item of list) {
-      try {
-        const res = await fetch('/api/leads', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(item.payload),
-        });
-        if (res.ok) {
-          synced++;
-        } else {
-          remaining.push(item);
+      let itemSynced = false;
+      for (const endpoint of candidateEndpoints) {
+        try {
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(item.payload),
+          });
+          if (res.ok) {
+            itemSynced = true;
+            break;
+          }
+        } catch {
+          // Try next candidate endpoint
         }
-      } catch {
+      }
+      if (itemSynced) {
+        synced++;
+      } else {
         remaining.push(item);
       }
     }
