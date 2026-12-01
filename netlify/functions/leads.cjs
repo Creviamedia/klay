@@ -6,6 +6,7 @@
  */
 
 const { processIntakeLead } = require('./lead-intake-core.cjs');
+const { API_CONTRACT } = require('./admin-core.cjs');
 
 const CORS_HEADERS = {
   'Content-Type': 'application/json',
@@ -27,7 +28,7 @@ exports.handler = async (event, context) => {
     };
   }
 
-  if (Buffer.byteLength(event.body || '', 'utf8') > 32 * 1024) {
+  if (Buffer.byteLength(event.body || '', 'utf8') > API_CONTRACT.limits.maxBodyBytes) {
     return {
       statusCode: 413,
       headers: CORS_HEADERS,

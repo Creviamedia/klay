@@ -209,90 +209,24 @@ function verifyTotp($secret, $code, $window = 1) {
 }
 
 /**
- * Sliding-window IP rate limiting (Max 5 attempts / 15 min) with flock atomic read-check-write.
+ * Sliding-window IP rate limiting backed by shared contract & flock in bootstrap.php.
  */
 function checkAndReserveRateLimit($ip) {
-    $file = sys_get_temp_dir() . '/klay_rate_' . md5($ip) . '.json';
-    $now = time();
-    $window = 15 * 60;
-    $maxAttempts = 5;
-
-    $fp = @fopen($file, 'c+');
-    if (!$fp) {
-        return ['limited' => false, 'reservedTs' => null];
-    }
-
-    $result = ['limited' => false, 'reservedTs' => null];
-    if (flock($fp, LOCK_EX)) {
-        $raw = stream_get_contents($fp);
-        $data = json_decode((string)$raw, true);
-        $attempts = [];
-        if (is_array($data)) {
-            $attempts = array_values(array_filter($data, function ($t) use ($now, $window) {
-                return is_int($t) && ($now - $t) < $window;
-            }));
-        }
-
-        if (count($attempts) >= $maxAttempts) {
-            $oldest = min($attempts);
-            $retryAfter = max(1, ($oldest + $window) - $now);
-            $result = ['limited' => true, 'retryAfter' => $retryAfter];
-        } else {
-            $attempts[] = $now;
-            ftruncate($fp, 0);
-            rewind($fp);
-            fwrite($fp, json_encode($attempts));
-            fflush($fp);
-            $result = ['limited' => false, 'reservedTs' => $now];
-        }
-        flock($fp, LOCK_UN);
-    }
-    fclose($fp);
-    return $result;
+    $adminLimit = klayGetContractLimit('adminRateLimit', ['windowSeconds' => 900, 'maxAttempts' => 5]);
+    return klayEnforceSlidingRateLimit(
+        'klay_rate',
+        $ip,
+        (int)($adminLimit['windowSeconds'] ?? 900),
+        (int)($adminLimit['maxAttempts'] ?? 5)
+    );
 }
 
 function releaseReservedAttempt($ip, $reservedTs) {
-    if ($reservedTs === null) return;
-    $file = sys_get_temp_dir() . '/klay_rate_' . md5($ip) . '.json';
-    $fp = @fopen($file, 'c+');
-    if (!$fp) return;
-
-    if (flock($fp, LOCK_EX)) {
-        $raw = stream_get_contents($fp);
-        $data = json_decode((string)$raw, true);
-        if (is_array($data)) {
-            $removed = false;
-            $updated = [];
-            foreach ($data as $t) {
-                if (!$removed && $t === $reservedTs) {
-                    $removed = true;
-                    continue;
-                }
-                $updated[] = $t;
-            }
-            ftruncate($fp, 0);
-            rewind($fp);
-            fwrite($fp, json_encode(array_values($updated)));
-            fflush($fp);
-        }
-        flock($fp, LOCK_UN);
-    }
-    fclose($fp);
+    klayReleaseRateLimitAttempt('klay_rate', $ip, $reservedTs);
 }
 
 function clearRateLimit($ip) {
-    $file = sys_get_temp_dir() . '/klay_rate_' . md5($ip) . '.json';
-    $fp = @fopen($file, 'c+');
-    if ($fp) {
-        if (flock($fp, LOCK_EX)) {
-            ftruncate($fp, 0);
-            rewind($fp);
-            fwrite($fp, '[]');
-            fflush($fp);
-            flock($fp, LOCK_UN);
-        }
-        fclose($fp);
-    }
+    klayClearRateLimit('klay_rate', $ip);
 }
 
 /**
@@ -528,14 +462,14 @@ if ($method === 'PATCH' && preg_match('#^leads/(.+)$#', $subpath, $matches)) {
         exit;
     }
 
-    $validStatuses = ['New', 'Contacted', 'Proposal Sent', 'Converted', 'Archived'];
+    $validStatuses = klayGetLeadStatuses();
     $hasStatus = array_key_exists('status', $body);
     $status = $hasStatus && $body['status'] !== null ? trim((string)$body['status']) : null;
     if ($hasStatus && !in_array($status, $validStatuses, true)) {
         http_response_code(400);
         echo json_encode([
             'ok' => false,
-            'error' => 'Invalid status: must be one of New, Contacted, Proposal Sent, Converted, Archived'
+            'error' => 'Invalid status: must be one of ' . implode(', ', $validStatuses)
         ]);
         exit;
     }

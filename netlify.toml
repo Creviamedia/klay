@@ -7,7 +7,7 @@ publish = "dist"
 functions = "netlify/functions"
 
 [functions]
-included_files = ["data/**"]
+included_files = ["data/**", "public/api/contract.json"]
 
 # API Serverless Functions
 [[redirects]]
