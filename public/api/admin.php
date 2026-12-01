@@ -10,122 +10,21 @@
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
 
-/**
- * Load external secrets from klay-secrets.php (outside webroot) and environment variables.
- */
-function klayLoadSecrets() {
-    $secrets = [];
-    $secretsFile = dirname(__DIR__, 2) . '/klay-secrets.php';
-    if (is_file($secretsFile) && is_readable($secretsFile)) {
-        $loaded = include $secretsFile;
-        if (is_array($loaded)) {
-            $secrets = $loaded;
-        } else {
-            $defined = get_defined_vars();
-            unset($defined['secrets'], $defined['secretsFile'], $defined['loaded']);
-            foreach ($defined as $k => $v) {
-                if (is_string($v) && $v !== '') {
-                    $secrets[$k] = $v;
-                }
-            }
-        }
-    }
-    return $secrets;
-}
-
-function klayGetSecret($secrets, $keys) {
-    foreach ((array)$keys as $key) {
-        if (isset($secrets[$key]) && is_string($secrets[$key]) && trim($secrets[$key]) !== '') {
-            return trim($secrets[$key]);
-        }
-        if (defined($key)) {
-            $val = constant($key);
-            if (is_string($val) && trim($val) !== '') {
-                return trim($val);
-            }
-        }
-        $envVal = getenv($key);
-        if ($envVal !== false && trim($envVal) !== '') {
-            return trim($envVal);
-        }
-        if (isset($_ENV[$key]) && is_string($_ENV[$key]) && trim($_ENV[$key]) !== '') {
-            return trim($_ENV[$key]);
-        }
-    }
-    return null;
-}
-
-function klayNormalizeTursoPipelineUrl($url) {
-    $url = trim((string)$url);
-    if (stripos($url, 'libsql://') === 0) {
-        $url = 'https://' . substr($url, 9);
-    }
-    $url = rtrim($url, '/');
-    if (substr($url, -12) !== '/v2/pipeline') {
-        $url .= '/v2/pipeline';
-    }
-    return $url;
-}
+require_once __DIR__ . '/bootstrap.php';
 
 $secrets = klayLoadSecrets();
-
-// Security Headers & CORS
-$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-$allowedOrigins = [
-    'https://klayconsultants.com',
-    'https://www.klayconsultants.com',
-    'https://uat.klayconsultants.com',
-    'https://staging.klayconsultants.com',
-    'https://klay-consulting-staging.netlify.app',
-    'http://localhost:5173',
-    'http://localhost:3000'
-];
-$configuredSiteUrl = klayGetSecret($secrets, ['SITE_URL', 'VITE_SITE_URL']);
-if ($configuredSiteUrl) {
-    $parsedSite = parse_url($configuredSiteUrl);
-    if (!empty($parsedSite['scheme']) && !empty($parsedSite['host'])) {
-        $siteOrigin = $parsedSite['scheme'] . '://' . $parsedSite['host'] . (isset($parsedSite['port']) ? ':' . $parsedSite['port'] : '');
-        if (!in_array($siteOrigin, $allowedOrigins, true)) {
-            $allowedOrigins[] = $siteOrigin;
-        }
-    }
-}
-
-$isAllowedOrigin = $origin !== '' && in_array($origin, $allowedOrigins, true);
-if ($isAllowedOrigin) {
-    header("Access-Control-Allow-Origin: {$origin}");
-    header('Access-Control-Allow-Credentials: true');
-}
-header('Access-Control-Allow-Methods: GET, POST, PATCH, DELETE, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With');
-header('Vary: Origin');
-header('Content-Type: application/json; charset=utf-8');
-
-// Handle CORS Preflight
-if (($_SERVER['REQUEST_METHOD'] ?? '') === 'OPTIONS') {
-    if ($origin !== '' && !$isAllowedOrigin) {
-        http_response_code(403);
-        echo json_encode(['ok' => false, 'error' => 'Origin not allowed']);
-        exit;
-    }
-    http_response_code(204);
-    exit;
-}
+klayApplyCors(
+    $secrets,
+    'GET, POST, PATCH, DELETE, OPTIONS',
+    'Content-Type, Authorization, X-Requested-With',
+    true,
+    'ok'
+);
 
 // Turso Cloud LibSQL & Admin Secret Configuration
-$rawTursoUrl = klayGetSecret($secrets, ['TURSO_DATABASE_URL', 'tursoUrl', 'TURSO_URL']);
-if ($rawTursoUrl !== null) {
-    $tursoUrl = klayNormalizeTursoPipelineUrl($rawTursoUrl);
-} else {
-    // shortcut: fallback kept until hostinger klay-secrets.php is uploaded, remove after rotation
-    $tursoUrl = 'https://klay-db-klayconsultant.aws-eu-central-1.turso.io/v2/pipeline';
-}
-
-$tursoToken = klayGetSecret($secrets, ['TURSO_AUTH_TOKEN', 'tursoToken']);
-if ($tursoToken === null) {
-    // shortcut: fallback kept until hostinger klay-secrets.php is uploaded, remove after rotation
-    $tursoToken = 'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9.eyJhIjoicnciLCJpYXQiOjE3OTQ4MjMyMDYsImlkIjoiMDFhMWUzY2MtOTYwMS03NmRmLWI3ZmQtYWI5ZjJiMzlkZGNhIiwia2lkIjoieVdMUFZUdmU4MXVJakVaUEVDTWdFUzZOcTdvTjV6cVZYeXZJWk5kcnEzZyIsInJpZCI6IjhhMDkwZTQxLTcxN2MtNGMyMC05NDdiLTVmNmE1MWUwOTYxNyJ9.7iakZdSFmOzxjBbh73PM514YJB0WfVuVAIfems3VreNPyX4J7mCJkGH3iwdYAyS3BFz7p7D1O1eqDzEBV8ksBg';
-}
+$tursoCfg = klayGetTursoConfig($secrets);
+$tursoUrl = $tursoCfg['url'];
+$tursoToken = $tursoCfg['token'];
 
 $adminSecret = klayGetSecret($secrets, ['KLAY_ADMIN_SECRET', 'ADMIN_JWT_SECRET', 'adminSecret']);
 if ($adminSecret === null) {
@@ -310,65 +209,89 @@ function verifyTotp($secret, $code, $window = 1) {
 }
 
 /**
- * Client IP resolution (strictly REMOTE_ADDR; never trust spoofable forwarded headers)
+ * Sliding-window IP rate limiting (Max 5 attempts / 15 min) with flock atomic read-check-write.
  */
-function resolveClientIp() {
-    $remoteAddr = trim((string)($_SERVER['REMOTE_ADDR'] ?? ''));
-    if ($remoteAddr !== '' && filter_var($remoteAddr, FILTER_VALIDATE_IP)) {
-        return $remoteAddr;
-    }
-    return '127.0.0.1';
-}
-
-/**
- * Sliding-window IP rate limiting (Max 5 attempts / 15 min)
- */
-function checkRateLimit($ip) {
+function checkAndReserveRateLimit($ip) {
     $file = sys_get_temp_dir() . '/klay_rate_' . md5($ip) . '.json';
     $now = time();
     $window = 15 * 60;
-    $attempts = [];
+    $maxAttempts = 5;
 
-    if (file_exists($file)) {
-        $data = json_decode((string)@file_get_contents($file), true);
+    $fp = @fopen($file, 'c+');
+    if (!$fp) {
+        return ['limited' => false, 'reservedTs' => null];
+    }
+
+    $result = ['limited' => false, 'reservedTs' => null];
+    if (flock($fp, LOCK_EX)) {
+        $raw = stream_get_contents($fp);
+        $data = json_decode((string)$raw, true);
+        $attempts = [];
         if (is_array($data)) {
-            $attempts = array_filter($data, function($t) use ($now, $window) {
-                return ($now - $t) < $window;
-            });
+            $attempts = array_values(array_filter($data, function ($t) use ($now, $window) {
+                return is_int($t) && ($now - $t) < $window;
+            }));
         }
-    }
 
-    if (count($attempts) >= 5) {
-        $oldest = reset($attempts);
-        $retryAfter = max(1, ($oldest + $window) - $now);
-        return ['limited' => true, 'retryAfter' => $retryAfter];
+        if (count($attempts) >= $maxAttempts) {
+            $oldest = min($attempts);
+            $retryAfter = max(1, ($oldest + $window) - $now);
+            $result = ['limited' => true, 'retryAfter' => $retryAfter];
+        } else {
+            $attempts[] = $now;
+            ftruncate($fp, 0);
+            rewind($fp);
+            fwrite($fp, json_encode($attempts));
+            fflush($fp);
+            $result = ['limited' => false, 'reservedTs' => $now];
+        }
+        flock($fp, LOCK_UN);
     }
-
-    return ['limited' => false, 'attempts' => $attempts, 'file' => $file];
+    fclose($fp);
+    return $result;
 }
 
-function recordFailedAttempt($ip) {
+function releaseReservedAttempt($ip, $reservedTs) {
+    if ($reservedTs === null) return;
     $file = sys_get_temp_dir() . '/klay_rate_' . md5($ip) . '.json';
-    $now = time();
-    $window = 15 * 60;
-    $attempts = [];
+    $fp = @fopen($file, 'c+');
+    if (!$fp) return;
 
-    if (file_exists($file)) {
-        $data = json_decode((string)@file_get_contents($file), true);
+    if (flock($fp, LOCK_EX)) {
+        $raw = stream_get_contents($fp);
+        $data = json_decode((string)$raw, true);
         if (is_array($data)) {
-            $attempts = array_filter($data, function($t) use ($now, $window) {
-                return ($now - $t) < $window;
-            });
+            $removed = false;
+            $updated = [];
+            foreach ($data as $t) {
+                if (!$removed && $t === $reservedTs) {
+                    $removed = true;
+                    continue;
+                }
+                $updated[] = $t;
+            }
+            ftruncate($fp, 0);
+            rewind($fp);
+            fwrite($fp, json_encode(array_values($updated)));
+            fflush($fp);
         }
+        flock($fp, LOCK_UN);
     }
-    $attempts[] = $now;
-    @file_put_contents($file, json_encode($attempts));
+    fclose($fp);
 }
 
 function clearRateLimit($ip) {
     $file = sys_get_temp_dir() . '/klay_rate_' . md5($ip) . '.json';
-    if (file_exists($file)) {
-        @unlink($file);
+    $fp = @fopen($file, 'c+');
+    if ($fp) {
+        if (flock($fp, LOCK_EX)) {
+            ftruncate($fp, 0);
+            rewind($fp);
+            fwrite($fp, '[]');
+            fflush($fp);
+            flock($fp, LOCK_UN);
+        }
+        fclose($fp);
     }
 }
 
@@ -448,20 +371,10 @@ $path = parse_url($rawUri, PHP_URL_PATH) ?: '';
 $subpath = preg_replace('#^/api/admin/?#', '', $path);
 $subpath = trim((string)$subpath, '/');
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
-$clientIp = resolveClientIp();
+$clientIp = klayResolveClientIp();
 
 // 1. POST /api/admin/login
 if ($method === 'POST' && $subpath === 'login') {
-    $rate = checkRateLimit($clientIp);
-    if ($rate['limited']) {
-        http_response_code(429);
-        echo json_encode([
-            'ok' => false,
-            'error' => "Security Rate Limit Enforced. Try again in {$rate['retryAfter']}s."
-        ]);
-        exit;
-    }
-
     $raw = file_get_contents('php://input');
     $body = json_decode($raw, true) ?: [];
     $username = trim((string)($body['username'] ?? ''));
@@ -474,6 +387,18 @@ if ($method === 'POST' && $subpath === 'login') {
         exit;
     }
 
+    $rate = checkAndReserveRateLimit($clientIp);
+    if ($rate['limited']) {
+        header('Retry-After: ' . (int)$rate['retryAfter']);
+        http_response_code(429);
+        echo json_encode([
+            'ok' => false,
+            'error' => "Security Rate Limit Enforced. Try again in {$rate['retryAfter']}s."
+        ]);
+        exit;
+    }
+    $reservedTs = $rate['reservedTs'] ?? null;
+
     $res = tursoQuery(
         'SELECT id, username, password_hash, totp_secret FROM admin_users WHERE username = ?',
         [$username]
@@ -481,7 +406,6 @@ if ($method === 'POST' && $subpath === 'login') {
 
     $rows = $res['rows'] ?? [];
     if (empty($rows)) {
-        recordFailedAttempt($clientIp);
         http_response_code(401);
         echo json_encode(['ok' => false, 'error' => 'Invalid credentials. Access denied.']);
         exit;
@@ -489,7 +413,6 @@ if ($method === 'POST' && $subpath === 'login') {
 
     $user = $rows[0];
     if (!password_verify($password, $user['password_hash'])) {
-        recordFailedAttempt($clientIp);
         http_response_code(401);
         echo json_encode(['ok' => false, 'error' => 'Invalid credentials. Access denied.']);
         exit;
@@ -498,12 +421,12 @@ if ($method === 'POST' && $subpath === 'login') {
     // Check TOTP 2FA if configured
     if (!empty($user['totp_secret'])) {
         if (empty($totpCode)) {
+            releaseReservedAttempt($clientIp, $reservedTs);
             http_response_code(200);
             echo json_encode(['ok' => false, 'mfaRequired' => true]);
             exit;
         }
         if (!verifyTotp($user['totp_secret'], $totpCode)) {
-            recordFailedAttempt($clientIp);
             http_response_code(401);
             echo json_encode(['ok' => false, 'error' => 'Invalid authenticator code. Access denied.']);
             exit;
@@ -626,10 +549,23 @@ if ($method === 'PATCH' && preg_match('#^leads/(.+)$#', $subpath, $matches)) {
 
     $now = gmdate('Y-m-d\TH:i:s.v\Z');
 
-    tursoQuery(
+    $res = tursoQuery(
         'UPDATE leads SET status = COALESCE(?, status), notes = COALESCE(?, notes), updated_at = ? WHERE id = ? OR reference_number = ?',
         [$status, $notes, $now, $leadId, $leadId]
     );
+
+    if (isset($res['error'])) {
+        error_log('[Klay Admin] Lead PATCH failed: ' . $res['error']);
+        http_response_code(502);
+        echo json_encode(['ok' => false, 'error' => 'Database update failed']);
+        exit;
+    }
+
+    if ((int)($res['affected'] ?? 0) === 0) {
+        http_response_code(404);
+        echo json_encode(['ok' => false, 'error' => 'Lead not found']);
+        exit;
+    }
 
     http_response_code(200);
     echo json_encode(['ok' => true, 'message' => 'Lead updated successfully']);
