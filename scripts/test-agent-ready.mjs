@@ -45,6 +45,10 @@ const bizNode = graph.find(
     n['@type'].includes('LocalBusiness')
 );
 assert.ok(bizNode?.address?.streetAddress, 'Organization/LocalBusiness node must have address');
+assert.ok(
+  Array.isArray(bizNode?.sameAs) && bizNode.sameAs.length >= 1,
+  'Organization/LocalBusiness node must have sameAs links'
+);
 
 // 3. llms.txt format
 const llms = fs.readFileSync(path.join(distDir, 'llms.txt'), 'utf8');
@@ -77,6 +81,20 @@ async function waitForHealth() {
 
 try {
   await waitForHealth();
+  const homeRes = await fetch(`http://127.0.0.1:${port}/`);
+  assert.equal(homeRes.status, 200);
+  const linkHeader = homeRes.headers.get('link') || '';
+  assert.match(
+    linkHeader,
+    /<\/llms\.txt>;\s*rel="describedby"/,
+    'Homepage must emit RFC 8288 Link header for llms.txt'
+  );
+  assert.match(
+    linkHeader,
+    /<\/>;\s*rel="alternate";\s*type="text\/markdown"/,
+    'Homepage must emit RFC 8288 Link header for Markdown alternate'
+  );
+
   const mdRes = await fetch(`http://127.0.0.1:${port}/`, {
     headers: { Accept: 'text/markdown' },
   });

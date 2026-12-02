@@ -398,6 +398,12 @@ if (hasBuild) {
       cacheControl: false,
       setHeaders(response, filePath) {
         response.setHeader('Cache-Control', cacheControlFor(filePath));
+        if (filePath.endsWith('.html')) {
+          response.setHeader(
+            'Link',
+            '</llms.txt>; rel="describedby"; type="text/markdown", </>; rel="alternate"; type="text/markdown", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"'
+          );
+        }
       },
     })
   );

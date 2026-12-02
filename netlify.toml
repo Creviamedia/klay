@@ -150,3 +150,8 @@ for = "/robots.txt"
 for = "/llms.txt"
   [headers.values]
   Cache-Control = "public, max-age=3600"
+
+[[headers]]
+for = "/"
+  [headers.values]
+  Link = '</llms.txt>; rel="describedby"; type="text/markdown", </>; rel="alternate"; type="text/markdown", </.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"'
