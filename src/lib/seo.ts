@@ -292,6 +292,7 @@ export function organizationSchema() {
     '@id': `${SITE_ORIGIN}/#organization`,
     name: COMPANY.name,
     url: `${SITE_ORIGIN}/`,
+    sameAs: ['https://www.instagram.com/klayconsultants/'],
     email: COMPANY.email,
     telephone: COMPANY.phone,
     priceRange: 'AED 12,000 - AED 100,000',
