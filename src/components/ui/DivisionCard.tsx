@@ -30,9 +30,7 @@ export const DivisionCard: React.FC<DivisionCardProps> = ({
     <div className="flex flex-col justify-between h-full p-8 relative z-10">
       <div>
         <div className="flex items-center justify-between mb-8">
-          <span className="font-mono text-xs tracking-widest uppercase text-white/40">
-            {index}
-          </span>
+          <span className="font-mono text-xs tracking-widest uppercase text-white/70">{index}</span>
           <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5 border border-white/10 text-white/50 transition-all duration-300 group-hover:bg-[#22C55E] group-hover:text-[#05131F] group-hover:border-[#22C55E] group-hover:scale-105">
             <ArrowUpRight className="h-5 w-5 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </span>

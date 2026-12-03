@@ -15,7 +15,7 @@ export function ExecutiveEditorialSpotlight() {
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#16A34A]/10 text-[#16A34A] font-mono text-xs font-semibold uppercase tracking-wider mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#16A34A]/10 text-[#166534] font-mono text-xs font-semibold uppercase tracking-wider mb-3">
               <Sparkles className="w-3.5 h-3.5" />
               STATUTORY INTELLIGENCE &amp; RESEARCH
             </div>
@@ -72,15 +72,15 @@ export function ExecutiveEditorialSpotlight() {
                 {/* Card Content */}
                 <div className="p-5 sm:p-6 flex flex-col justify-between flex-1">
                   <div>
-                    <div className="flex items-center justify-between text-xs font-mono text-[#0C2D48]/50 mb-2.5">
-                      <span className="text-[#16A34A] font-semibold">{chapterNum}</span>
+                    <div className="flex items-center justify-between text-xs font-mono text-[#0C2D48]/70 mb-2.5">
+                      <span className="text-[#15803D] font-semibold">{chapterNum}</span>
                       <span className="flex items-center gap-1">
                         <Clock className="w-3 h-3" />
                         {readingTime}
                       </span>
                     </div>
 
-                    <h3 className="font-heading text-base sm:text-lg font-semibold text-[#0C2D48] leading-snug group-hover:text-[#16A34A] transition-colors line-clamp-2 mb-2.5">
+                    <h3 className="font-heading text-base sm:text-lg font-semibold text-[#0C2D48] leading-snug group-hover:text-[#15803D] transition-colors line-clamp-2 mb-2.5">
                       {article.title}
                     </h3>
 
@@ -90,11 +90,11 @@ export function ExecutiveEditorialSpotlight() {
                   </div>
 
                   <div className="pt-3 border-t border-[#0C2D48]/10 flex items-center justify-between text-xs font-medium text-[#0C2D48]">
-                    <span className="font-mono text-[11px] text-[#0C2D48]/50 flex items-center gap-1">
+                    <span className="font-mono text-[11px] text-[#0C2D48]/70 flex items-center gap-1">
                       <Calendar className="w-3 h-3" />
                       {formattedDate}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-[#16A34A] group-hover:translate-x-1 transition-transform">
+                    <span className="inline-flex items-center gap-1 text-[#15803D] group-hover:translate-x-1 transition-transform">
                       Read Briefing &rarr;
                     </span>
                   </div>

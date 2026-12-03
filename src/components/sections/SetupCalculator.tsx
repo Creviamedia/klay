@@ -78,7 +78,7 @@ export function SetupCalculator() {
         {/* Top Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-[#0C2D48]/10">
           <div>
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#22C55E]/10 border border-[#22C55E]/20 text-[#16A34A] text-[11px] font-mono font-semibold uppercase tracking-wider mb-1.5">
+            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#22C55E]/10 border border-[#22C55E]/20 text-[#166534] text-[11px] font-mono font-semibold uppercase tracking-wider mb-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E] animate-pulse" />
               2026 STATUTORY TARIFFS VERIFIED
             </div>
@@ -128,16 +128,16 @@ export function SetupCalculator() {
                           <Check className="w-2.5 h-2.5 stroke-[3]" />
                         </span>
                       ) : (
-                        <span className="text-[10px] font-mono text-[#0C2D48]/40">SELECT</span>
+                        <span className="text-[10px] font-mono text-[#0C2D48]/65">SELECT</span>
                       )}
                     </div>
                     <span className="text-sm font-semibold text-[#0C2D48] leading-snug">
                       {jur.name}
                     </span>
-                    <span className="text-[11px] text-[#0C2D48]/60 leading-tight mt-0.5">
+                    <span className="text-[11px] text-[#0C2D48]/75 leading-tight mt-0.5">
                       {jur.subtitle}
                     </span>
-                    <span className="text-xs font-mono font-medium text-[#16A34A] mt-2">
+                    <span className="text-xs font-mono font-medium text-[#15803D] mt-2">
                       From AED {jur.basePriceAed.toLocaleString()}
                     </span>
                   </button>
@@ -154,7 +154,7 @@ export function SetupCalculator() {
                 <label className="text-xs font-mono uppercase tracking-wider text-[#0C2D48]/70">
                   2. Residency Visas
                 </label>
-                <span className="text-[11px] font-mono text-[#0C2D48]/50">
+                <span className="text-[11px] font-mono text-[#0C2D48]/70">
                   {estimate.preset.id === 'offshore'
                     ? 'Visas Excluded (Offshore)'
                     : '+AED 3,750 / visa'}
@@ -289,7 +289,7 @@ export function SetupCalculator() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full py-3 rounded-xl bg-[#22C55E] hover:bg-[#16A34A] text-white font-medium text-sm flex items-center justify-center gap-2 shadow-sm transition-all disabled:opacity-50"
+                  className="w-full py-3 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white font-medium text-sm flex items-center justify-center gap-2 shadow-sm transition-all disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     'Submitting to Sovereign Advisory Desk...'

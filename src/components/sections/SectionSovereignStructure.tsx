@@ -91,7 +91,10 @@ export const SectionSovereignStructure: React.FC<SectionSovereignStructureProps>
         {/* Eyebrow & Display Section Heading */}
         <div className="max-w-4xl mx-auto text-center mb-16 md:mb-24">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-[#05131F]/10 bg-white/80 backdrop-blur-sm mb-6">
-            <span className="h-1.5 w-1.5 rounded-full bg-klay-emerald animate-pulse" aria-hidden="true" />
+            <span
+              className="h-1.5 w-1.5 rounded-full bg-klay-emerald animate-pulse"
+              aria-hidden="true"
+            />
             <span className="text-[11px] font-mono tracking-widest text-[#05131F]/70 uppercase">
               {eyebrow}
             </span>
@@ -119,7 +122,7 @@ export const SectionSovereignStructure: React.FC<SectionSovereignStructureProps>
                 <div className="w-10 h-10 rounded-full border border-klay-emerald/30 bg-klay-emerald/[0.04] flex items-center justify-center transition-colors duration-300 group-hover:border-klay-emerald group-hover:bg-klay-emerald/10">
                   {card.icon}
                 </div>
-                <span className="font-mono text-sm tracking-widest text-[#05131F]/40 group-hover:text-klay-emerald transition-colors duration-300">
+                <span className="font-mono text-sm tracking-widest text-[#05131F]/65 group-hover:text-[#15803D] transition-colors duration-300">
                   {card.step}
                 </span>
               </div>

@@ -54,9 +54,9 @@ export const PropertySetupCard: React.FC<PropertySetupCardProps> = ({
 
       {/* Bottom Content & Meta Chips */}
       <div className="absolute bottom-0 inset-x-0 p-6 z-10 transition-transform duration-300 ease-out group-hover:-translate-y-1">
-        <h4 className="text-2xl font-heading font-normal tracking-[-0.03em] text-[#FBFBFB] mb-4">
+        <h3 className="text-2xl font-heading font-normal tracking-[-0.03em] text-[#FBFBFB] mb-4">
           {title}
-        </h4>
+        </h3>
 
         <div className="flex flex-wrap gap-2 text-xs font-mono">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/40 backdrop-blur-md border border-white/10 text-white/90">
