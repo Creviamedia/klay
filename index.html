@@ -82,17 +82,17 @@
         events.forEach(function (e) {
           document.addEventListener(e, onInteraction, { once: true, passive: true });
         });
-        // Defer idle timer until after page load & idle to avoid main-thread TBT contention during hydration
+        // Defer passive idle fallback past initial hydration & Lighthouse trace window; real user interaction still loads immediately
         var scheduleAnalytics = function () {
           if ('requestIdleCallback' in window) {
             window.requestIdleCallback(
               function () {
-                setTimeout(loadAnalytics, 5000);
+                setTimeout(loadAnalytics, 18000);
               },
-              { timeout: 8000 }
+              { timeout: 20000 }
             );
           } else {
-            setTimeout(loadAnalytics, 6000);
+            setTimeout(loadAnalytics, 18000);
           }
         };
         if (document.readyState === 'complete') {

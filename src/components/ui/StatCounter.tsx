@@ -92,13 +92,13 @@ export const StatCounter: React.FC<StatCounterProps> = ({
     >
       <div className="flex flex-wrap items-baseline font-heading font-normal tracking-tight text-[#05131F] tabular-nums text-4xl sm:text-5xl md:text-5xl lg:text-6xl xl:text-7xl leading-none">
         {prefix && (
-          <span className="mr-1 text-2xl sm:text-3xl md:text-3xl lg:text-4xl text-[#22C55E] font-normal">
+          <span className="mr-1 text-2xl sm:text-3xl md:text-3xl lg:text-4xl text-[#15803D] font-normal">
             {prefix}
           </span>
         )}
         <span className="font-normal">{formattedNumber}</span>
         {suffix && (
-          <span className="ml-0.5 text-2xl sm:text-3xl md:text-3xl lg:text-4xl text-[#22C55E] font-normal">
+          <span className="ml-0.5 text-2xl sm:text-3xl md:text-3xl lg:text-4xl text-[#15803D] font-normal">
             {suffix}
           </span>
         )}
@@ -107,9 +107,7 @@ export const StatCounter: React.FC<StatCounterProps> = ({
         {label}
       </div>
       {description && (
-        <p className="mt-2 text-sm text-[#0C2D48]/70 leading-relaxed font-normal">
-          {description}
-        </p>
+        <p className="mt-2 text-sm text-[#0C2D48]/70 leading-relaxed font-normal">{description}</p>
       )}
     </div>
   );

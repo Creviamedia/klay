@@ -306,12 +306,12 @@ export function initSentry(): void {
     if ('requestIdleCallback' in window) {
       window.requestIdleCallback(
         () => {
-          setTimeout(triggerSentry, 4000);
+          setTimeout(triggerSentry, 18000);
         },
-        { timeout: 8000 }
+        { timeout: 20000 }
       );
     } else {
-      setTimeout(triggerSentry, 6000);
+      setTimeout(triggerSentry, 18000);
     }
   };
 

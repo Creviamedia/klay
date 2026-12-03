@@ -164,7 +164,7 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8 mb-16 lg:mb-24">
             <div className="max-w-2xl">
-              <span className="inline-block text-xs font-mono tracking-widest text-[#22C55E] uppercase mb-4">
+              <span className="inline-block text-xs font-mono tracking-widest text-[#15803D] uppercase mb-4">
                 PROVEN RECORD
               </span>
               <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-heading font-normal tracking-[-0.03em] text-[#0C2D48] leading-tight">
@@ -274,7 +274,7 @@ export default function Home() {
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8 mb-16 lg:mb-20">
             <div className="max-w-2xl">
-              <span className="inline-block text-xs font-mono tracking-widest text-[#22C55E] uppercase mb-4">
+              <span className="inline-block text-xs font-mono tracking-widest text-[#15803D] uppercase mb-4">
                 PORTFOLIO
               </span>
               <h2 className="text-4xl sm:text-5xl lg:text-6xl font-heading font-normal tracking-[-0.03em] text-[#0C2D48] leading-[1.08]">
@@ -352,7 +352,7 @@ export default function Home() {
           <div className="grid items-start gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
             <div className="relative border border-[#0C2D48]/10 bg-white p-8 sm:p-10 shadow-sm corner-crosshair-wrap">
               <CornerCrosshairs color="text-[#22C55E]/60" size={10} />
-              <span className="mb-4 inline-block text-xs font-mono uppercase tracking-[0.2em] text-[#0C2D48]/60">
+              <span className="mb-4 inline-block text-xs font-mono uppercase tracking-[0.2em] text-[#0C2D48]/75">
                 STATUTORY PRICING MATRIX
               </span>
               <h2 className="text-3xl sm:text-4xl font-heading font-normal tracking-[-0.03em] text-[#0C2D48] leading-tight mb-4">
@@ -369,7 +369,7 @@ export default function Home() {
                     key={title}
                     className="flex items-baseline gap-4 py-1.5 border-b border-[#0C2D48]/5 last:border-b-0"
                   >
-                    <span className="font-mono text-xs text-[#0C2D48]/40 shrink-0">
+                    <span className="font-mono text-xs text-[#0C2D48]/65 shrink-0">
                       0{idx + 1} //
                     </span>
                     <div>
