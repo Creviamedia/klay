@@ -27,8 +27,11 @@ jobs:
       - name: TypeScript Static Typecheck
         run: npm run typecheck
 
-      - name: Security Gate Regression Tests
-        run: node scripts/test-security-gates.mjs
+      - name: Unit, Security & Admin API Tests
+        run: |
+          npm test
+          node scripts/test-security-gates.mjs
+          npm run test:admin
 
       - name: Production Build & SSG Prerendering
         run: npm run build
