@@ -24,6 +24,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
           method: 'GET',
           headers: { Accept: 'application/json' },
           credentials: 'include',
+          cache: 'no-store',
         });
 
         if (!isMounted) return;

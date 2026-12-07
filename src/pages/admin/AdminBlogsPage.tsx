@@ -133,6 +133,7 @@ export function AdminBlogsPage() {
       const res = await fetch('/api/admin/blogs', {
         headers,
         credentials: 'include',
+        cache: 'no-store',
       });
 
       if (!res.ok) {

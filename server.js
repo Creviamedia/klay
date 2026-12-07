@@ -244,6 +244,13 @@ app.get('/api/blogs', async (request, response) => {
   }
 });
 
+// Never allow browser or proxy caching on authenticated/admin API responses
+app.use('/api/admin', (_request, response, next) => {
+  response.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+  response.setHeader('Pragma', 'no-cache');
+  next();
+});
+
 // Admin Authentication & Session routes
 app.post('/api/admin/login', async (request, response) => {
   const clientIp = resolveClientIp(request);
@@ -336,7 +343,10 @@ app.use('/api', (_request, response) => {
 
 // SPA fallback for /admin* routes so direct browser hits or refreshes do not 404
 app.get(/^\/admin(\/.*)?$/, (_request, response, next) => {
-  const indexPath = path.join(distPath, 'index.html');
+  const adminIndexPath = path.join(distPath, 'admin', 'index.html');
+  const indexPath = fs.existsSync(adminIndexPath)
+    ? adminIndexPath
+    : path.join(distPath, 'index.html');
   if (hasBuild && fs.existsSync(indexPath)) {
     return response.sendFile(indexPath, { headers: { 'Cache-Control': CACHE_HTML } }, (error) => {
       if (error) next(error);

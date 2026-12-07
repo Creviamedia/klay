@@ -18,7 +18,8 @@ klayApplyCors(
     'GET, POST, PATCH, DELETE, OPTIONS',
     'Content-Type, Authorization, X-Requested-With',
     true,
-    'ok'
+    'ok',
+    ['Cache-Control: no-store, no-cache, must-revalidate', 'Pragma: no-cache']
 );
 
 // Turso Cloud LibSQL & Admin Secret Configuration
