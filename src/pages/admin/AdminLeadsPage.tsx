@@ -95,6 +95,7 @@ export function AdminLeadsPage() {
       const res = await fetch('/api/admin/leads?limit=500', {
         headers,
         credentials: 'include',
+        cache: 'no-store',
       });
 
       if (!res.ok) {

@@ -299,6 +299,22 @@ try {
     'admin.php PATCH must return 404 when lead not found'
   );
 
+  assert.match(
+    adminPhp,
+    /Cache-Control:\s*no-store/,
+    'admin.php must send Cache-Control: no-store so 401 checks are never cached'
+  );
+  assert.match(
+    serverJs,
+    /app\.use\('\/api\/admin'[\s\S]*?no-store/,
+    'server.js must send Cache-Control: no-store for /api/admin/*'
+  );
+  const adminCjs = fs.readFileSync(path.join(repoRoot, 'netlify/functions/admin.cjs'), 'utf8');
+  assert.match(
+    adminCjs,
+    /'Cache-Control':\s*'no-store/,
+    'netlify/functions/admin.cjs must send Cache-Control: no-store for /api/admin/*'
+  );
   assert.match(blogsPhp, /status\s*=\s*'published'/, 'blogs.php must return only published blogs');
   assert.match(blogsPhp, /\$method\s*!==\s*'GET'/, 'blogs.php must restrict to GET');
   assert.match(serverJs, /app\.get\('\/api\/blogs'/, 'server.js must expose GET /api/blogs');

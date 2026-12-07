@@ -92,7 +92,9 @@ export function AdminLoginPage() {
         return;
       }
 
-      setErrorMessage(data.error || `Authentication failed (${response.status})`);
+      setErrorMessage(
+        data.error || data.errorMessage || `Authentication failed (${response.status})`
+      );
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Connection failed';
       setErrorMessage(`Network error connecting to Admin Gateway: ${message}`);
