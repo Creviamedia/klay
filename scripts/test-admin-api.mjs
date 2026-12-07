@@ -771,6 +771,8 @@ test('8.5 Deletes blog article by slug and returns 404 on repeat delete', () => 
 // SUITE 9: NETLIFY SERVERLESS FUNCTION ROUTER ADAPTER (admin.cjs)
 // ============================================================================
 console.log('\n--- SUITE 9: Netlify Serverless Function Adapter Routing ---');
+const prevKlayDataDir = process.env.KLAY_DATA_DIR;
+process.env.KLAY_DATA_DIR = testDataDir;
 
 await testAsync(
   '9.1 Pre-flight OPTIONS without origin returns wildcard origin without credentials',
@@ -871,6 +873,7 @@ await testAsync('9.3 Authenticated request with Bearer token passes router barri
   });
 
   assert.strictEqual(res.statusCode, 200);
+  assert.match(res.headers['Cache-Control'] || '', /no-store/);
   const body = JSON.parse(res.body);
   assert.ok(Array.isArray(body.leads));
   assert.ok(body.leads.length >= 1, 'Expected at least 1 lead');
@@ -1064,6 +1067,8 @@ test('10.6 isTokenRevoked and revokeToken track token status', () => {
 });
 
 // Cleanup temp test data
+if (prevKlayDataDir === undefined) delete process.env.KLAY_DATA_DIR;
+else process.env.KLAY_DATA_DIR = prevKlayDataDir;
 try {
   fs.rmSync(testDataDir, { recursive: true, force: true });
 } catch {
