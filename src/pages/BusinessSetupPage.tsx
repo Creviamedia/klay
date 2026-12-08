@@ -93,9 +93,9 @@ const formationServices = [
 const benefits = [
   {
     number: '01',
-    title: 'Direct Government Accredited',
+    title: 'Direct Authority Liaison',
     description:
-      'We liaise directly with DED, ICP, and Freezone Registrars with zero intermediary markups.',
+      'We coordinate directly with DET, ICP, and Free Zone Registrars with transparent statutory schedules.',
   },
   {
     number: '02',
@@ -107,7 +107,7 @@ const benefits = [
     number: '03',
     title: 'Pre-Underwritten Banking Dossiers',
     description:
-      'Guaranteed corporate banker introductions in tier-1 UAE banks with verified compliance packs.',
+      'Direct corporate banker introductions in tier-1 UAE banks supported by verified AML/KYC compliance packs.',
   },
   {
     number: '04',

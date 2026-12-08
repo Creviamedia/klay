@@ -13,9 +13,9 @@ export interface DisplayCardData {
 export const SOVEREIGN_DISPLAY_CARDS: DisplayCardData[] = [
   {
     step: '01',
-    title: 'Exclusive Direct Access',
+    title: 'Direct Authority Liaison',
     description:
-      'Direct government-accredited liaison across Dubai Economy & Tourism (DED) and premier Free Zones (DIFC, ADGM, DMCC, Meydan). Zero intermediary markups, transparent licensing, and vetted sovereign compliance.',
+      'Direct regulatory coordination across Dubai Economy & Tourism (DET) and premier Free Zones (DIFC, ADGM, DMCC, Meydan). Transparent government fee schedules, compliant licensing, and clear ownership governance.',
     icon: (
       <svg
         className="w-5 h-5 text-klay-emerald"
@@ -37,7 +37,7 @@ export const SOVEREIGN_DISPLAY_CARDS: DisplayCardData[] = [
     step: '02',
     title: 'Institutional Terms & Banking',
     description:
-      'Pre-underwritten corporate bank account dossiers guaranteed in tier-1 UAE financial institutions. Multi-currency facilities (AED, USD, EUR) with dedicated relationship management and zero capital freeze.',
+      'Pre-underwritten corporate bank account dossiers structured for tier-1 UAE financial institutions. Multi-currency facilities (AED, USD, EUR) with relationship manager introductions and full AML/KYC readiness.',
     icon: (
       <svg
         className="w-5 h-5 text-klay-emerald"
@@ -141,9 +141,9 @@ export const SectionSovereignStructure: React.FC<SectionSovereignStructureProps>
         </div>
       </div>
 
-      {/* Accredited Partners Logo Marquee (Velocity 50px/sec, Draggable on Touch, Pause on Hover) */}
+      {/* UAE Jurisdictions & Banking Channels Marquee (Velocity 50px/sec, Draggable on Touch, Pause on Hover) */}
       <div className="relative w-full z-10">
-        <PartnerMarquee velocity={50} eyebrowText="ACCREDITED PARTNERS" />
+        <PartnerMarquee velocity={50} eyebrowText="UAE ECOSYSTEM CHANNELS" />
       </div>
     </section>
   );

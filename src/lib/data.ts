@@ -257,7 +257,7 @@ export const SERVICES = [
     short:
       'Form your business in Meydan Free Zone with fast Fawri 60-minute licensing, 100% foreign ownership, and prime Dubai location.',
     description:
-      "Meydan Free Zone is strategically located near Downtown Dubai, offering a modern, digital-first licensing authority. With guaranteed 100% foreign ownership, flexible flexi-desk and physical office facilities, instant Fawri trade licenses, and seamless eligibility for UAE residency visas and corporate bank accounts, Meydan is one of Dubai's most competitive business hubs.",
+      "Meydan Free Zone is strategically located near Downtown Dubai, offering a modern, digital-first licensing authority. Offering 100% foreign ownership under Meydan Free Zone regulations, flexible flexi-desk and physical office facilities, instant Fawri trade licenses, and eligibility for UAE residency visas and corporate bank onboarding, Meydan is one of Dubai's most competitive business hubs.",
     features: [
       'Instant 60-minute Fawri license option',
       '100% foreign ownership & capital repatriation',
@@ -396,6 +396,39 @@ export const SERVICES = [
       'Proof of source of funds / wealth documentation for regulated structures',
       'Registry name reservation & proposed DIFC legal structure (Ltd, SPV, Branch)',
       'DIFC registered office lease or co-working membership agreement',
+    ],
+  },
+  {
+    slug: 'wills-and-estate',
+    icon: ShieldCheck,
+    title: 'Estate & Will Registration',
+    short:
+      'Protect your UAE corporate shares, Dubai property, and minor children guardianship through DIFC and ADJD Will Registration.',
+    description:
+      'Non-Muslim founders, investors, and expat families holding UAE bank accounts, corporate shares, or real estate require registered UAE wills to prevent account freezes and probate delays. We coordinate compliant drafting and registration across DIFC Wills Service Centre and the Abu Dhabi Judicial Department (ADJD).',
+    features: [
+      'DIFC Wills Service Centre (English common-law) & ADJD registration',
+      'Business Owners Wills protecting Mainland & Free Zone company shares',
+      'Minor child temporary & permanent guardianship orders',
+      'DIFC Foundations & ADGM trust succession structures',
+    ],
+    benefits: [
+      'Protects UAE business continuity and shareholder share transfers',
+      'Prevents lengthy cross-border probate and legalisation delays',
+      'Covers Dubai real estate, corporate equity, and UAE bank balances',
+      'Remote virtual signing hearings available across jurisdictions',
+    ],
+    process: [
+      'Asset, company shareholding & guardianship eligibility audit',
+      'DIFC vs. ADJD jurisdiction selection and legal will drafting',
+      'Supporting trade licence and property deed verification',
+      'Virtual or in-person registry witnessing & official Will issuance',
+    ],
+    requirements: [
+      'Valid passport and Emirates ID copies of testator(s) and beneficiaries',
+      'Details of UAE real estate title deeds and corporate share certificates',
+      'Nominated executors and minor children guardianship details',
+      'Certified marriage / birth certificates (where applicable)',
     ],
   },
 ] as const;

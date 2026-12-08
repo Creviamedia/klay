@@ -65,7 +65,7 @@ const JURISDICTION_SHOWCASES = [
     taxStatus: 'Common Law Framework',
     imageSrc: '/images/site/dubai-twilight.webp',
     imageAlt: 'DIFC financial district at twilight',
-    to: '/services/free-zone-company-setup/',
+    to: '/services/difc-company-setup/',
   },
   {
     title: 'DMCC Commodities Hub',
@@ -74,7 +74,7 @@ const JURISDICTION_SHOWCASES = [
     taxStatus: '100% Capital Repatriation',
     imageSrc: '/images/site/dubai-marina.webp',
     imageAlt: 'DMCC waterfront commercial towers',
-    to: '/services/free-zone-company-setup/',
+    to: '/services/dmcc-free-zone/',
   },
   {
     title: 'Meydan Free Zone',
@@ -83,7 +83,7 @@ const JURISDICTION_SHOWCASES = [
     taxStatus: 'Direct Banking Pre-Clearance',
     imageSrc: '/images/site/hero-skyline.webp',
     imageAlt: 'Meydan Dubai cityscape',
-    to: '/services/free-zone-company-setup/',
+    to: '/services/meydan-free-zone/',
   },
 ];
 
@@ -252,7 +252,7 @@ export default function Home() {
               index="03 // BANKING"
               title="Corporate Banking Activation"
               description="Direct introductions and pre-underwritten compliance packs for tier-1 UAE banks (Emirates NBD, FAB, Mashreq, Wio)."
-              features={['Pre-Underwritten AML', 'Multi-Currency Accounts', 'Zero Capital Freeze']}
+              features={['Pre-Underwritten AML', 'Multi-Currency Accounts', 'Full KYC Readiness']}
               to="/services/corporate-bank-account/"
             />
             <DivisionCard
@@ -260,7 +260,7 @@ export default function Home() {
               title="Estate & Will Registration"
               description="Protect your UAE commercial shares, real estate, and financial assets through common law will registration."
               features={['DIFC Wills Registry', 'ADGM Estate Trusts', 'Probate Protection']}
-              to="/services/pro-services/"
+              to="/services/wills-and-estate/"
             />
           </div>
         </div>

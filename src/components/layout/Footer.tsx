@@ -156,7 +156,7 @@ export function Footer({ flushTop = false }: { flushTop?: boolean }) {
                 href={CONTACT_CHANNELS.whatsappUrl}
                 target="_blank"
                 rel="noreferrer"
-                aria-label="Direct WhatsApp consultation"
+                aria-label="WhatsApp VIP direct consultation"
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-brand-green/40 text-xs font-mono text-brand-green hover:bg-brand-green/10 transition-colors"
               >
                 <MessageCircle className="h-4 w-4" />

@@ -26,42 +26,60 @@ const processSteps = [
     icon: MessageCircle,
     title: 'Understand',
     summary: 'We start by understanding your business goals, target market, and expansion plans.',
-    points: ['Comprehensive commercial scope assessment', 'Tax residency and banking requirements review'],
+    points: [
+      'Comprehensive commercial scope assessment',
+      'Tax residency and banking requirements review',
+    ],
   },
   {
     number: '02',
     icon: Layers3,
     title: 'Structure',
     summary: 'We define the right setup aligned with how you plan to operate.',
-    points: ['Mainland, Free Zone, or Offshore jurisdiction selection', 'Business activity & 100% foreign ownership model'],
+    points: [
+      'Mainland, Free Zone, or Offshore jurisdiction selection',
+      'Business activity & 100% foreign ownership model',
+    ],
   },
   {
     number: '03',
     icon: ClipboardCheck,
     title: 'Plan',
     summary: 'We map the full setup process so there are zero surprises later.',
-    points: ['Licensing criteria & name reservation', 'Visa allocations & corporate compliance roadmap'],
+    points: [
+      'Licensing criteria & name reservation',
+      'Visa allocations & corporate compliance roadmap',
+    ],
   },
   {
     number: '04',
     icon: FileCheck2,
     title: 'Incorporate',
     summary: 'We handle your direct company registration with the relevant UAE authorities.',
-    points: ['Up to 4 working days standard turnaround', '24-hour express setup available for priority cases'],
+    points: [
+      'Up to 4 working days standard turnaround',
+      '24-hour express setup available for priority cases',
+    ],
   },
   {
     number: '05',
     icon: Banknote,
     title: 'Activate',
     summary: 'We execute everything required to make your business fully operational.',
-    points: ['VIP investor & employment visa stamping', 'Pre-underwritten corporate bank account opening'],
+    points: [
+      'VIP investor & employment visa stamping',
+      'Pre-underwritten corporate bank account opening',
+    ],
   },
   {
     number: '06',
     icon: ShieldCheck,
     title: 'Support',
     summary: 'After setup, we continue to provide ongoing advisory and regulatory support.',
-    points: ['Anti-Money Laundering (AML) compliance', 'Economic Substance Regulations (ESR) filing & accounting'],
+    points: [
+      'Anti-Money Laundering (AML) compliance',
+      'Economic Substance Regulations (ESR) filing & accounting',
+    ],
   },
 ];
 
@@ -123,7 +141,9 @@ export default function AboutPage() {
               <span className="text-brand-green">Easier to Own.</span>
             </h1>
             <p className="text-base sm:text-lg text-canvas-light/80 font-normal leading-relaxed mb-8 max-w-2xl">
-              Klay Consultants takes private founders, family offices, and international corporations from capital to full sovereign ownership. Sourcing, legal counsel, trade licensing, and banking—under one accountable point of contact.
+              Klay Consultants takes private founders, family offices, and international
+              corporations from capital to full sovereign ownership. Sourcing, legal counsel, trade
+              licensing, and banking—under one accountable point of contact.
             </p>
             <div className="flex flex-wrap items-center gap-4">
               <EquitifyButton to={ROUTES.contact} variant="green" size="lg">
@@ -151,13 +171,20 @@ export default function AboutPage() {
                 The Challenge That Shaped Our Firm.
               </h2>
               <p className="text-base text-text-secondary-dark leading-relaxed mb-4">
-                Historically, establishing a business in the UAE forced founders to navigate a fragmented landscape: typists who could not advise on corporate tax, brokers who could not guarantee bank accounts, and agents pushing structures with hidden renewals.
+                Historically, establishing a business in the UAE forced founders to navigate a
+                fragmented landscape: typists who could not advise on corporate tax, brokers who
+                could not guarantee bank accounts, and agents pushing structures with hidden
+                renewals.
               </p>
               <p className="text-base text-text-secondary-dark leading-relaxed mb-6">
-                Klay was built to eliminate that division. We united government liaison, corporate legal counsel, and banking compliance under one roof. When you incorporate with Klay, every decision is pre-underwritten so you own your company with 100% legal clarity.
+                Klay was built to eliminate that division. We united government liaison, corporate
+                legal counsel, and banking compliance under one roof. When you incorporate with
+                Klay, every decision is pre-underwritten so you own your company with 100% legal
+                clarity.
               </p>
               <div className="border-l-2 border-brand-green pl-4 italic text-sm text-text-muted-dark">
-                &ldquo;We don&rsquo;t just help companies start. We engineer them to operate with institutional durability.&rdquo;
+                &ldquo;We don&rsquo;t just help companies start. We engineer them to operate with
+                institutional durability.&rdquo;
               </div>
             </div>
 
@@ -203,10 +230,14 @@ export default function AboutPage() {
                 Helping Businesses Start Right
               </h3>
               <p className="text-sm md:text-base text-[#0C2D48]/75 leading-relaxed mb-4">
-                Our mission is to help entrepreneurs and enterprises establish and operate in the UAE through clear structuring, compliant incorporation, and practical advisory support.
+                Our mission is to help entrepreneurs and enterprises establish and operate in the
+                UAE through clear structuring, compliant incorporation, and practical advisory
+                support.
               </p>
               <p className="text-sm md:text-base text-[#0C2D48]/75 leading-relaxed">
-                By integrating incorporation, banking alignment, visa processing, and compliance support, we build strong foundations that reduce regulatory risk and support sustainable growth.
+                By integrating incorporation, banking alignment, visa processing, and compliance
+                support, we build strong foundations that reduce regulatory risk and support
+                sustainable growth.
               </p>
             </div>
 
@@ -219,10 +250,13 @@ export default function AboutPage() {
                 A Trusted Partner for Regional Expansion
               </h3>
               <p className="text-sm md:text-base text-[#0C2D48]/75 leading-relaxed mb-4">
-                Our vision is to be the premier sovereign advisory partner for international businesses operating in the UAE, renowned for clarity, reliability, and institutional precision.
+                Our vision is to be the premier sovereign advisory partner for international
+                businesses operating in the UAE, renowned for clarity, reliability, and
+                institutional precision.
               </p>
               <p className="text-sm md:text-base text-[#0C2D48]/75 leading-relaxed">
-                As the UAE economic landscape matures, we empower founders with the foresight and compliance architecture needed to scale regionally and globally.
+                As the UAE economic landscape matures, we empower founders with the foresight and
+                compliance architecture needed to scale regionally and globally.
               </p>
             </div>
           </div>
@@ -242,7 +276,9 @@ export default function AboutPage() {
               Full Cycle Under One Point of Contact.
             </h2>
             <p className="text-sm md:text-base text-canvas-light/75 leading-relaxed">
-              Most firms treat each phase as a separate disconnected task. We keep the entire lifecycle connected so every decision strengthens your banking and ownership structure.
+              Most firms treat each phase as a separate disconnected task. We keep the entire
+              lifecycle connected so every decision strengthens your banking and ownership
+              structure.
             </p>
           </div>
 
@@ -274,7 +310,9 @@ export default function AboutPage() {
                     <ul className="space-y-2 border-t border-hairline-dark/20 pt-4 text-xs text-canvas-light/75">
                       {step.points.map((pt, pIdx) => (
                         <li key={pIdx} className="flex items-start gap-2">
-                          <span className="text-brand-green font-bold" aria-hidden="true">✓</span>
+                          <span className="text-brand-green font-bold" aria-hidden="true">
+                            ✓
+                          </span>
                           <span>{pt}</span>
                         </li>
                       ))}
@@ -323,11 +361,119 @@ export default function AboutPage() {
                 <p className="text-xs font-mono text-brand-green uppercase tracking-wider mb-3">
                   {leader.role}
                 </p>
-                <p className="text-xs text-text-secondary-dark leading-relaxed">
-                  {leader.bio}
-                </p>
+                <p className="text-xs text-text-secondary-dark leading-relaxed">{leader.bio}</p>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          SECTION 5.5: Registered Dubai Office & Statutory Governance
+          ========================================================================= */}
+      <section className="py-16 md:py-20 bg-white text-text-primary-dark border-t border-hairline-light/30">
+        <div className="mx-auto max-w-7xl px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start border border-hairline-light/40 bg-canvas-light p-8 md:p-10 relative corner-crosshair-wrap">
+            <CornerCrosshairs color="text-brand-green/60" size={12} />
+
+            <div className="lg:col-span-6 space-y-4">
+              <span className="inline-block text-xs font-mono tracking-widest text-brand-green uppercase">
+                REGISTERED OFFICE &amp; GOVERNANCE
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-heading font-medium tracking-tight text-brand-navy">
+                Accountable Presence in Business Bay, Dubai
+              </h2>
+              <p className="text-sm text-text-secondary-dark leading-relaxed">
+                Klay Consultants operates out of Business Bay, Dubai, coordinating company
+                formation, tax registration, residency processing, and corporate KYC readiness in
+                alignment with UAE federal commercial and tax frameworks.
+              </p>
+              <p className="text-xs text-text-muted-dark leading-relaxed">
+                Advisory disclosure: Licence eligibility, government fee schedules, and corporate
+                bank account approvals remain subject to independent review by the relevant UAE
+                registrar, ICP/GDRFA authority, or licensed financial institution.
+              </p>
+            </div>
+
+            <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
+              <div className="space-y-3 border border-hairline-light/40 bg-white p-5">
+                <div className="flex items-start gap-2.5 text-brand-navy">
+                  <MapPin className="w-4 h-4 text-brand-green shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-text-muted-dark block">
+                      Dubai Headquarters
+                    </span>
+                    <span className="text-xs leading-relaxed text-text-secondary-dark">
+                      {COMPANY.address}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2.5 text-brand-navy">
+                  <Phone className="w-4 h-4 text-brand-green shrink-0" />
+                  <a
+                    href={`tel:${COMPANY.phone.replace(/\s+/g, '')}`}
+                    className="text-xs hover:text-brand-green"
+                  >
+                    {COMPANY.phone}
+                  </a>
+                </div>
+                <div className="flex items-center gap-2.5 text-brand-navy">
+                  <Mail className="w-4 h-4 text-brand-green shrink-0" />
+                  <a href={`mailto:${COMPANY.email}`} className="text-xs hover:text-brand-green">
+                    {COMPANY.email}
+                  </a>
+                </div>
+                <p className="text-[11px] font-mono text-text-muted-dark pt-1">{COMPANY.hours}</p>
+              </div>
+
+              <div className="space-y-2.5 border border-hairline-light/40 bg-white p-5">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-text-muted-dark block">
+                  Official UAE Verification Portals
+                </span>
+                <ul className="space-y-2 text-xs text-brand-navy">
+                  <li>
+                    <a
+                      href="https://u.ae/en/information-and-services/business"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline decoration-brand-green/50 underline-offset-4 hover:text-brand-green"
+                    >
+                      UAE Government Portal (u.ae)
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="https://www.moec.gov.ae/en/home"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline decoration-brand-green/50 underline-offset-4 hover:text-brand-green"
+                    >
+                      Ministry of Economy (moec.gov.ae)
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="https://tax.gov.ae/en/"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline decoration-brand-green/50 underline-offset-4 hover:text-brand-green"
+                    >
+                      Federal Tax Authority (tax.gov.ae)
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="https://icp.gov.ae/en/"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline decoration-brand-green/50 underline-offset-4 hover:text-brand-green"
+                    >
+                      Federal Authority ICP (icp.gov.ae)
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
           </div>
         </div>
       </section>

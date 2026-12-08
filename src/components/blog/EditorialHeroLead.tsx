@@ -11,7 +11,7 @@ interface Props {
 }
 
 export function EditorialHeroLead({ article }: Props) {
-  const readingTime = estimateReadingTime(article.excerpt);
+  const readingTime = estimateReadingTime(article.wordCount || article.excerpt);
   const formattedDate = formatArticleDate(article.date);
 
   return (

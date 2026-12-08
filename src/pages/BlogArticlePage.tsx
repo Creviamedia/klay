@@ -17,7 +17,12 @@ import {
 } from '@/content/blog';
 import { CONTACT_CHANNELS } from '@/lib/contact';
 import { getBlogArticleRoute } from '@/lib/routes';
-import { estimateReadingTime, formatArticleDate } from '@/lib/blog-engine';
+import {
+  countArticleWords,
+  estimateReadingTime,
+  formatArticleDate,
+  getOfficialSourcesForCategory,
+} from '@/lib/blog-engine';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { ArrowLeft, Calendar, Clock, ShieldCheck, UserCheck } from 'lucide-react';
 
@@ -194,8 +199,13 @@ export default function BlogArticlePage() {
 function ArticleLayout({ post, article }: { post: BlogPostSummary; article?: BlogArticle }) {
   const details = article?.details;
   const body = article?.body;
-  const readingTime = estimateReadingTime(post.excerpt);
+  const bodyWords = countArticleWords(body);
+  const readingTime = estimateReadingTime(bodyWords || post.wordCount || post.excerpt);
   const formattedDate = formatArticleDate(post.date);
+  const hasExplicitSources = body?.kind === 'longform' && Boolean(body.externalLinks?.length);
+  const officialSources = hasExplicitSources
+    ? []
+    : getOfficialSourcesForCategory(post.category, post.title, post.slug);
 
   return (
     <div className="relative z-[1] bg-[#FAFBFD] text-[#0C2D48] font-sans">
@@ -236,10 +246,10 @@ function ArticleLayout({ post, article }: { post: BlogPostSummary; article?: Blo
               </div>
               <div className="text-xs">
                 <span className="font-semibold text-[#0C2D48] block">
-                  Klay Structuring Advisory Desk
+                  Klay Corporate Structuring &amp; Advisory Desk
                 </span>
                 <span className="text-[#0C2D48]/60 font-mono text-[10px]">
-                  Verified Statutory Regulatory Counsel
+                  Business Bay, Dubai &bull; Statutory &amp; Regulatory Research
                 </span>
               </div>
             </div>
@@ -305,6 +315,35 @@ function ArticleLayout({ post, article }: { post: BlogPostSummary; article?: Blo
                   <MarkdownArticleContent markdown={body.markdown} />
                 ) : (
                   <LongFormArticleContent article={body} />
+                )}
+
+                {officialSources.length > 0 && (
+                  <section
+                    aria-label="Official UAE regulatory references"
+                    className="mt-8 border-t border-[#0C2D48]/10 pt-6"
+                  >
+                    <h2 className="font-heading text-lg font-semibold text-[#0C2D48]">
+                      Official UAE Regulatory References
+                    </h2>
+                    <p className="mt-1 text-xs text-[#0C2D48]/65">
+                      Confirm current statutory schedules, fees, and eligibility thresholds directly
+                      with the relevant UAE government authority:
+                    </p>
+                    <ul className="mt-3 list-inside list-disc space-y-1.5 text-sm text-[#0C2D48]/85">
+                      {officialSources.map((src) => (
+                        <li key={src.href}>
+                          <a
+                            href={src.href}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="underline decoration-[#16A34A]/60 underline-offset-4 hover:text-[#16A34A]"
+                          >
+                            {src.label}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
                 )}
               </div>
 

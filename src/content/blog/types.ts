@@ -14,6 +14,8 @@ export interface BlogPostSummary {
   metaTitle: string;
   metaDescription: string;
   focusKeyword?: string;
+  /** Precomputed body word count so cards and SSR render accurate reading time without loading article chunks. */
+  wordCount?: number;
 }
 
 export interface BlogArticleDetails {
