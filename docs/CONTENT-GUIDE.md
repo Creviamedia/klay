@@ -23,19 +23,20 @@ Name it in lowercase-kebab-case, drop the PNG/JPG into `public/images/blog/` and
 
 Add an object at the top of `BLOG_POSTS` (newest first):
 
-| Field | Required | Notes |
-| --- | --- | --- |
-| `slug` | yes | See above. |
-| `title` | yes | Heading shown on the page and in listings. |
-| `excerpt` | yes | One or two sentences for the listing card. |
-| `date` | yes | Format `'11 Nov 2026'` (day, three-letter month, year). Used for `datePublished`, and as the sitemap lastmod when `updated` is not set. |
-| `updated` | no | Same format. Set it when you materially edit an article; used for lastmod and `dateModified`. |
-| `category` | yes | Free text: `'Blog'` for about half of the articles, others use topic names such as `'UAE Business Setup'`. |
-| `image` | yes | `/images/blog/name.webp`. |
-| `imageAlt` | no, recommended | Describes the image. |
-| `metaTitle` | yes | Keep to about 60 characters (the build warns above 70). Must be unique across the site. |
-| `metaDescription` | yes | Keep to about 160 characters (the build warns above 170). Must be unique across the site. |
-| `focusKeyword` | no | Main search phrase. |
+| Field             | Required        | Notes                                                                                                                                   |
+| ----------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `slug`            | yes             | See above.                                                                                                                              |
+| `title`           | yes             | Heading shown on the page and in listings.                                                                                              |
+| `excerpt`         | yes             | One or two sentences for the listing card.                                                                                              |
+| `date`            | yes             | Format `'11 Nov 2026'` (day, three-letter month, year). Used for `datePublished`, and as the sitemap lastmod when `updated` is not set. |
+| `updated`         | no              | Same format. Set it when you materially edit an article; used for lastmod and `dateModified`.                                           |
+| `category`        | yes             | Free text: `'Blog'` for about half of the articles, others use topic names such as `'UAE Business Setup'`.                              |
+| `image`           | yes             | `/images/blog/name.webp`.                                                                                                               |
+| `imageAlt`        | no, recommended | Describes the image.                                                                                                                    |
+| `metaTitle`       | yes             | Keep to about 60 characters (the build warns above 70). Must be unique across the site.                                                 |
+| `metaDescription` | yes             | Keep to about 160 characters (the build warns above 170). Must be unique across the site.                                               |
+| `focusKeyword`    | no              | Main search phrase.                                                                                                                     |
+| `wordCount`       | no              | Full-article word count used by listing cards for `estimateReadingTime()`. Falls back to `excerpt` when omitted.                        |
 
 ### 3. Create the body `articles/<slug>.ts`
 
@@ -47,15 +48,15 @@ The file default-exports a `BlogArticle`: `{ details, body }`.
 
 **Long-form (structured)**: `{ kind: 'longform', ...LongFormArticle }`
 
-| Field | Required | Notes |
-| --- | --- | --- |
-| `introduction` | yes | A string, or an array of paragraph strings. |
-| `sections` | yes | Array of sections, see below. |
-| `faqs` | yes | Array of `{ question, answer }` (may be empty). |
-| `cta` | yes | Closing call-to-action text. The renderer appends a "Book a free consultation." link automatically, so do not repeat it. |
-| `disclaimer` | no | Shown at the end. |
-| `externalLinks` | no | Array of `{ href, label }`. |
-| `relatedLinks` | yes | Array of `{ href, label }`; internal links use `/blog/<slug>`. |
+| Field           | Required | Notes                                                                                                                    |
+| --------------- | -------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `introduction`  | yes      | A string, or an array of paragraph strings.                                                                              |
+| `sections`      | yes      | Array of sections, see below.                                                                                            |
+| `faqs`          | yes      | Array of `{ question, answer }` (may be empty).                                                                          |
+| `cta`           | yes      | Closing call-to-action text. The renderer appends a "Book a free consultation." link automatically, so do not repeat it. |
+| `disclaimer`    | no       | Shown at the end.                                                                                                        |
+| `externalLinks` | no       | Array of `{ href, label }`.                                                                                              |
+| `relatedLinks`  | yes      | Array of `{ href, label }`; internal links use `/blog/<slug>`.                                                           |
 
 Each section has a required `heading` and any of: `paragraphs` (string array), `list` (numbered), `bulletList`, `table` (`{ headers, rows }`), `paragraphsAfter` (paragraphs shown after the list, bullet list and table, before subsections), `subsections` (array of `{ heading, paragraphs, list?, bulletList? }`) and `misconceptions` (array of `{ claim, correction }`).
 
@@ -97,7 +98,8 @@ const article: BlogArticle = {
   },
   body: {
     kind: 'longform',
-    introduction: 'Before applying for a trade licence, confirm a few basics so the application goes smoothly.',
+    introduction:
+      'Before applying for a trade licence, confirm a few basics so the application goes smoothly.',
     sections: [
       {
         heading: 'What to confirm first',
@@ -108,13 +110,18 @@ const article: BlogArticle = {
     faqs: [
       {
         question: 'Can I change my activities later?',
-        answer: 'Often yes, but it usually needs an amendment and approvals, so plan activities carefully at the start.',
+        answer:
+          'Often yes, but it usually needs an amendment and approvals, so plan activities carefully at the start.',
       },
     ],
     cta: 'Speak to Klay Consultants to review your plan before you apply.',
-    disclaimer: 'This article is general information and not legal advice. Verify current requirements with the relevant authority.',
+    disclaimer:
+      'This article is general information and not legal advice. Verify current requirements with the relevant authority.',
     relatedLinks: [
-      { href: '/blog/uae-company-incorporation-process-2026', label: 'UAE company incorporation process 2026' },
+      {
+        href: '/blog/uae-company-incorporation-process-2026',
+        label: 'UAE company incorporation process 2026',
+      },
     ],
   },
 };

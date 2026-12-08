@@ -1,6 +1,7 @@
 import { BLOG_POSTS } from '../content/blog/posts';
 import type { BlogArticleDetails, BlogPostSummary } from '../content/blog/types';
 import { COMPANY, SERVICES } from './data';
+import { SERVICE_GUIDES } from './service-guides';
 import { CALCULATOR_FAQS, GOLDEN_VISA_FAQS, HOMEPAGE_FAQS } from './faqs';
 import pageSeo from './seo-pages.json';
 import {
@@ -85,6 +86,12 @@ const serviceSeo: Record<string, { title: string; description: string; keyword: 
     description:
       'Incorporate in Dubai International Financial Centre (DIFC). English common-law jurisdiction, SPVs, Innovation licenses, venture structures and family offices.',
     keyword: 'DIFC Company Formation Dubai',
+  },
+  'wills-and-estate': {
+    title: 'UAE Will & Estate Registration | DIFC & ADJD | Klay',
+    description:
+      'Register a non-Muslim UAE Will at DIFC or ADJD to protect Dubai company shares, real estate, bank accounts, and minor guardianship with Klay Consultants.',
+    keyword: 'UAE Will Registration DIFC ADJD',
   },
 };
 
@@ -459,7 +466,9 @@ export function getStructuredData(
         ? CALCULATOR_FAQS
         : path === '/golden-visa' || path === ROUTES.goldenVisa.replace(/\/+$/, '')
           ? GOLDEN_VISA_FAQS
-          : (faqs ?? articleDetails?.faqs);
+          : (faqs ??
+            (service ? SERVICE_GUIDES[service.slug]?.faqs : undefined) ??
+            articleDetails?.faqs);
 
   if (pageFaqs && pageFaqs.length > 0) {
     graph.push(faqPageSchema(pageFaqs));

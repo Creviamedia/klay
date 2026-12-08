@@ -1,5 +1,5 @@
 import { BLOG_POSTS } from '../content/blog/posts.ts';
-import type { BlogPostSummary } from '../content/blog/types.ts';
+import type { BlogArticleBody, BlogPostSummary } from '../content/blog/types.ts';
 
 export interface CategoryPillar {
   id: string;
@@ -81,6 +81,79 @@ export function normalizeCategory(category: string, title = '', slug = ''): Cate
     return 'Mainland (DED)';
   }
   return 'Company Setup & Strategy';
+}
+
+/**
+ * Counts words across an article body (markdown or structured long-form sections).
+ */
+export function countArticleWords(body?: BlogArticleBody): number {
+  if (!body) return 0;
+  const countText = (text?: string) => (text ? text.trim().split(/\s+/).filter(Boolean).length : 0);
+  if (body.kind === 'markdown') return countText(body.markdown);
+
+  let total = 0;
+  const intro = Array.isArray(body.introduction) ? body.introduction : [body.introduction];
+  for (const p of intro) total += countText(p);
+
+  for (const sec of body.sections) {
+    total += countText(sec.heading);
+    for (const p of sec.paragraphs || []) total += countText(p);
+    for (const item of sec.list || []) total += countText(item);
+    for (const item of sec.bulletList || []) total += countText(item);
+    for (const p of sec.paragraphsAfter || []) total += countText(p);
+    if (sec.table) {
+      for (const h of sec.table.headers) total += countText(h);
+      for (const row of sec.table.rows) for (const cell of row) total += countText(cell);
+    }
+    for (const sub of sec.subsections || []) {
+      total += countText(sub.heading);
+      for (const p of sub.paragraphs) total += countText(p);
+      for (const item of sub.list || []) total += countText(item);
+      for (const item of sub.bulletList || []) total += countText(item);
+    }
+    for (const m of sec.misconceptions || []) {
+      total += countText(m.claim) + countText(m.correction);
+    }
+  }
+  for (const faq of body.faqs) {
+    total += countText(faq.question) + countText(faq.answer);
+  }
+  return total + countText(body.cta);
+}
+
+/** Official UAE government regulatory references mapped by normalized advisory pillar. */
+export function getOfficialSourcesForCategory(
+  category: string,
+  title = '',
+  slug = ''
+): { href: string; label: string }[] {
+  const pillar = normalizeCategory(category, title, slug);
+  const base = [
+    {
+      href: 'https://u.ae/en/information-and-services/business',
+      label: 'UAE Government Official Portal — Business Services (u.ae)',
+    },
+    { href: 'https://www.moec.gov.ae/en/home', label: 'UAE Ministry of Economy (moec.gov.ae)' },
+  ];
+  if (pillar === 'Corporate Tax' || pillar === 'Banking & AML') {
+    return [
+      { href: 'https://tax.gov.ae/en/', label: 'UAE Federal Tax Authority (tax.gov.ae)' },
+      ...base,
+    ];
+  }
+  if (pillar === 'Golden Visa & Residency') {
+    return [
+      {
+        href: 'https://icp.gov.ae/en/',
+        label: 'Federal Authority for Identity, Citizenship, Customs & Port Security (icp.gov.ae)',
+      },
+      ...base,
+    ];
+  }
+  return [
+    ...base,
+    { href: 'https://tax.gov.ae/en/', label: 'UAE Federal Tax Authority (tax.gov.ae)' },
+  ];
 }
 
 /**

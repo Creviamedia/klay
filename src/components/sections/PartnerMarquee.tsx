@@ -355,14 +355,14 @@ export interface PartnerMarqueeProps {
 export const PartnerMarquee: React.FC<PartnerMarqueeProps> = ({
   logos = PARTNER_LOGOS,
   velocity = 50,
-  eyebrowText = 'ACCREDITED PARTNERS',
+  eyebrowText = 'UAE ECOSYSTEM CHANNELS',
   className = '',
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [isPaused, setIsPaused] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
-  const [isVisible, setIsVisible] = useState(true);
+  const [isVisible, setIsVisible] = useState(false);
 
   // Offset tracking for seamless infinite loop and drag
   const offsetRef = useRef<number>(0);
@@ -395,9 +395,12 @@ export const PartnerMarquee: React.FC<PartnerMarqueeProps> = ({
   }, []);
 
   useEffect(() => {
-    updateMetrics();
-    window.addEventListener('resize', updateMetrics);
-    return () => window.removeEventListener('resize', updateMetrics);
+    const rafId = requestAnimationFrame(updateMetrics);
+    window.addEventListener('resize', updateMetrics, { passive: true });
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', updateMetrics);
+    };
   }, [updateMetrics]);
 
   // RequestAnimationFrame smooth tick loop (only runs when on-screen)
@@ -438,7 +441,7 @@ export const PartnerMarquee: React.FC<PartnerMarqueeProps> = ({
       }
       lastTimeRef.current = null;
     };
-  }, [velocity, isPaused, isDragging]);
+  }, [velocity, isPaused, isDragging, isVisible]);
 
   // Pointer / Touch drag handlers
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -488,7 +491,7 @@ export const PartnerMarquee: React.FC<PartnerMarqueeProps> = ({
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       role="region"
-      aria-label="Accredited banking and free zone partners marquee"
+      aria-label="UAE free zones, authorities, and banking channels marquee"
     >
       {/* Fixed Eyebrow Column on Left */}
       <div className="shrink-0 w-auto md:w-[213px] border-r border-[#E2E2E2] flex items-center justify-center px-4 md:px-6 bg-porcelain z-10">

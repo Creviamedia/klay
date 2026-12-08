@@ -29,7 +29,7 @@ const DEFAULT_TICKER_WORDS = ['Foreign Ownership', 'Tax Exemption', 'Asset Prote
 export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
   tickerWords = DEFAULT_TICKER_WORDS,
   leadText = 'We structure sovereign corporate entities and Dubai company formation engineered around your vision.',
-  subText = 'Direct institutional banking, Tax Exemption, and Accredited Sovereign advisory. 100% Foreign Ownership with zero friction.',
+  subText = 'Structured corporate banking readiness, Tax Exemption, and Legal-Led Corporate Advisory. 100% Foreign Ownership.',
   ctaRoute = ROUTES.contact,
   ctaLabel = 'START YOUR SETUP',
   className = '',
@@ -139,7 +139,7 @@ export const HomeHeroSection: React.FC<HomeHeroSectionProps> = ({
                 layout="double-capsule"
                 showArrow={true}
                 className="EquitifyButton"
-                aria-label="Start your UAE company setup with Klay Consultants"
+                aria-label="START YOUR SETUP — UAE company formation consultation"
               >
                 {ctaLabel}
               </EquitifyButton>

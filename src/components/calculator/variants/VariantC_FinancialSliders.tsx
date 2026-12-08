@@ -507,7 +507,8 @@ export function VariantC_FinancialSliders() {
 
           <div className="text-[11px] text-[#0C2D48]/50 flex items-center gap-1.5 pt-2">
             <ShieldCheck className="w-4 h-4 text-[#16A34A]" />
-            Binding 2026 tariff accuracy guaranteed with direct regulatory filing.
+            Structured 2026 statutory fee estimates with itemized written quotations prior to
+            filing.
           </div>
         </div>
       </div>

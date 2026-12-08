@@ -41,7 +41,7 @@ export function ExecutiveEditorialSpotlight() {
         {/* 3-Column Editorial Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
           {articles.map((article, idx) => {
-            const readingTime = estimateReadingTime(article.excerpt);
+            const readingTime = estimateReadingTime(article.wordCount || article.excerpt);
             const formattedDate = formatArticleDate(article.date);
             const chapterNum = `0${idx + 1} //`;
 
