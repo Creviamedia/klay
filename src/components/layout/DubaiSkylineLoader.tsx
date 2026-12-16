@@ -1,6 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Ola from 'ola';
-import { ROUTES } from '@/lib/routes';
+import {
+  DUBAI_SKYLINE_ACCENTS,
+  DUBAI_SKYLINE_BURJ_AL_ARAB,
+  DUBAI_SKYLINE_BURJ_KHALIFA,
+  DUBAI_SKYLINE_HORIZON,
+  DUBAI_SKYLINE_LEFT_TOWERS,
+  DUBAI_SKYLINE_MUSEUM,
+  DUBAI_SKYLINE_RIGHT_TOWERS,
+  isHomeLoaderPath,
+} from './dubaiSkylinePaths';
 
 let hasPlayedInPageSession = false;
 
@@ -23,7 +32,7 @@ export function DubaiSkylineLoader({ pathname }: { pathname: string }) {
       return;
     }
 
-    const isHome = pathname === ROUTES.home || pathname === '/staging' || pathname === '/staging/';
+    const isHome = isHomeLoaderPath(pathname);
     const isReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     const isAdmin = pathname.startsWith('/admin');
 
@@ -180,7 +189,7 @@ export function DubaiSkylineLoader({ pathname }: { pathname: string }) {
           {/* 1. Horizon Baseline */}
           <path
             pathLength={1000}
-            d="M 16 346 L 1424 346"
+            d={DUBAI_SKYLINE_HORIZON}
             fill="none"
             stroke="rgba(251,251,251,0.35)"
             strokeWidth="1.5"
@@ -191,9 +200,7 @@ export function DubaiSkylineLoader({ pathname }: { pathname: string }) {
           {/* 2. Hero Centerpiece: Burj Khalifa */}
           <path
             pathLength={1000}
-            d="M 644 346 L 644 294 L 664 294 L 664 246 L 682 246 L 682 196 L 698 196 L 698 144
-               L 710 144 L 710 88 L 717 88 L 720 14 L 723 88 L 730 88 L 730 144
-               L 742 144 L 742 196 L 758 196 L 758 246 L 776 246 L 776 294 L 796 294 L 796 346"
+            d={DUBAI_SKYLINE_BURJ_KHALIFA}
             fill="none"
             stroke="#FBFBFB"
             strokeWidth="2.1"
@@ -206,7 +213,7 @@ export function DubaiSkylineLoader({ pathname }: { pathname: string }) {
           {/* 3. Burj Al Arab Sail + Museum of the Future */}
           <path
             pathLength={1000}
-            d="M 274 346 L 274 314 Q 338 232 348 102 L 348 66 L 352 102 Q 360 208 404 286 L 374 294 L 374 346"
+            d={DUBAI_SKYLINE_BURJ_AL_ARAB}
             fill="none"
             stroke="#FBFBFB"
             strokeWidth="2"
@@ -217,7 +224,7 @@ export function DubaiSkylineLoader({ pathname }: { pathname: string }) {
           />
           <path
             pathLength={1000}
-            d="M 910 346 L 914 298 Q 954 216 1006 246 Q 1048 270 1030 330 L 1026 346"
+            d={DUBAI_SKYLINE_MUSEUM}
             fill="none"
             stroke="#FBFBFB"
             strokeWidth="2"
@@ -230,10 +237,7 @@ export function DubaiSkylineLoader({ pathname }: { pathname: string }) {
           {/* 4. Cayan Tower, Emirates Towers, Dubai Frame & DIFC Gate */}
           <path
             pathLength={1000}
-            d="M 64 346 L 64 268 L 98 250 L 98 346 M 128 346 L 128 214 Q 140 166 158 142 L 176 142 Q 166 188 170 346
-               M 206 346 L 206 276 L 240 276 L 240 346
-               M 436 346 L 436 184 L 482 148 L 482 346 M 498 346 L 498 168 L 538 134 L 538 346
-               M 578 346 L 578 274 L 618 274 L 618 346"
+            d={DUBAI_SKYLINE_LEFT_TOWERS}
             fill="none"
             stroke="#FBFBFB"
             strokeWidth="1.9"
@@ -244,11 +248,7 @@ export function DubaiSkylineLoader({ pathname }: { pathname: string }) {
           />
           <path
             pathLength={1000}
-            d="M 836 346 L 836 258 L 876 258 L 876 346
-               M 1068 346 L 1068 220 L 1114 220 L 1114 346
-               M 1148 346 L 1148 164 L 1222 164 L 1222 346
-               M 1258 346 L 1258 226 L 1286 226 L 1286 206 L 1336 206 L 1336 226 L 1364 226 L 1364 346
-               M 1392 346 L 1392 274 L 1424 274 L 1424 346"
+            d={DUBAI_SKYLINE_RIGHT_TOWERS}
             fill="none"
             stroke="#FBFBFB"
             strokeWidth="1.9"
@@ -261,11 +261,7 @@ export function DubaiSkylineLoader({ pathname }: { pathname: string }) {
           {/* 5. Emerald Architectural Structural Accents */}
           <path
             pathLength={1000}
-            d="M 350 66 L 350 346 M 298 270 L 374 270 M 316 222 L 370 222
-               M 720 88 L 720 346 M 698 196 L 742 196 M 682 246 L 758 246 M 664 294 L 776 294
-               M 940 302 Q 974 264 1000 286 Q 1014 306 978 324 Q 940 328 940 302 Z
-               M 1164 182 L 1206 182 L 1206 346 L 1164 346 Z
-               M 1292 346 L 1292 262 L 1330 262 L 1330 346"
+            d={DUBAI_SKYLINE_ACCENTS}
             fill="none"
             stroke="#22C55E"
             strokeWidth="1.5"

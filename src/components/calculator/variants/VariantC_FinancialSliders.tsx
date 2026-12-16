@@ -12,16 +12,7 @@ import {
   type SetupOptions,
   type CurrencyCode,
 } from '@/lib/calculator-engine';
-import {
-  Check,
-  ArrowRight,
-  Sliders,
-  Award,
-  DollarSign,
-  PieChart,
-  ShieldCheck,
-  Info,
-} from 'lucide-react';
+import { Check, ArrowRight, Sliders, DollarSign, PieChart, ShieldCheck, Info } from 'lucide-react';
 import { submitIntakeDossier } from '@/lib/intake-conduit';
 import RichPopover from '@/components/smoothui/rich-popover';
 

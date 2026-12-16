@@ -1,15 +1,24 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ROUTES } from '@/lib/routes';
+import {
+  DUBAI_SKYLINE_ACCENTS,
+  DUBAI_SKYLINE_BURJ_AL_ARAB,
+  DUBAI_SKYLINE_BURJ_KHALIFA,
+  DUBAI_SKYLINE_HORIZON,
+  DUBAI_SKYLINE_LEFT_TOWERS,
+  DUBAI_SKYLINE_MUSEUM,
+  DUBAI_SKYLINE_RIGHT_TOWERS,
+  isHomeLoaderPath,
+} from './dubaiSkylinePaths';
 
 const TRANSITION_DURATION_MS = 650;
 const FADE_DURATION_MS = 280;
 
 const GHOST_ROWS = [
-  { delayA: 0, delayB: 200, delayC: 400, wA: 'w-48', wB: 'w-32' },
-  { delayA: 600, delayB: 800, delayC: 1000, wA: 'w-56', wB: 'w-24' },
-  { delayA: 1200, delayB: 1400, delayC: 1600, wA: 'w-40', wB: 'w-28' },
-  { delayA: 1800, delayB: 2000, delayC: 2200, wA: 'w-52', wB: 'w-20' },
-  { delayA: 2400, delayB: 2600, delayC: 2800, wA: 'w-44', wB: 'w-32' },
+  { delayA: 0, delayB: 60, delayC: 120, wA: 'w-48', wB: 'w-32' },
+  { delayA: 90, delayB: 150, delayC: 210, wA: 'w-56', wB: 'w-24' },
+  { delayA: 180, delayB: 240, delayC: 300, wA: 'w-40', wB: 'w-28' },
+  { delayA: 270, delayB: 330, delayC: 390, wA: 'w-52', wB: 'w-20' },
+  { delayA: 360, delayB: 420, delayC: 480, wA: 'w-44', wB: 'w-32' },
 ];
 
 /**
@@ -131,21 +140,13 @@ export function RouteLoaderVisual({ exiting = false }: { exiting?: boolean }) {
             aria-hidden="true"
           >
             <path
-              d="M 16 346 L 1424 346"
+              d={DUBAI_SKYLINE_HORIZON}
               fill="none"
               stroke="rgba(12,45,72,0.22)"
               strokeWidth="4"
             />
             <path
-              d="M 64 346 L 64 268 L 98 250 L 98 346 M 128 346 L 128 214 Q 140 166 158 142 L 176 142 Q 166 188 170 346
-                 M 274 346 L 274 314 Q 338 232 348 102 L 348 66 L 352 102 Q 360 208 404 286 L 374 294 L 374 346
-                 M 436 346 L 436 184 L 482 148 L 482 346 M 498 346 L 498 168 L 538 134 L 538 346
-                 M 644 346 L 644 294 L 664 294 L 664 246 L 682 246 L 682 196 L 698 196 L 698 144
-                 L 710 144 L 710 88 L 717 88 L 720 14 L 723 88 L 730 88 L 730 144
-                 L 742 144 L 742 196 L 758 196 L 758 246 L 776 246 L 776 294 L 796 294 L 796 346
-                 M 910 346 L 914 298 Q 954 216 1006 246 Q 1048 270 1030 330 L 1026 346
-                 M 1148 346 L 1148 164 L 1222 164 L 1222 346
-                 M 1258 346 L 1258 226 L 1286 226 L 1286 206 L 1336 206 L 1336 226 L 1364 226 L 1364 346"
+              d={`${DUBAI_SKYLINE_LEFT_TOWERS} ${DUBAI_SKYLINE_BURJ_AL_ARAB} ${DUBAI_SKYLINE_BURJ_KHALIFA} ${DUBAI_SKYLINE_MUSEUM} ${DUBAI_SKYLINE_RIGHT_TOWERS}`}
               fill="none"
               stroke="#0C2D48"
               strokeWidth="6"
@@ -153,7 +154,7 @@ export function RouteLoaderVisual({ exiting = false }: { exiting?: boolean }) {
               strokeLinejoin="round"
             />
             <path
-              d="M 720 88 L 720 346 M 350 66 L 350 346 M 1164 182 L 1206 182 L 1206 346 L 1164 346 Z"
+              d={DUBAI_SKYLINE_ACCENTS}
               fill="none"
               stroke="#16A34A"
               strokeWidth="4.5"
@@ -186,7 +187,7 @@ export function RouteTransitionLoader({ pathname }: { pathname: string }) {
     }
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
 
-    const isHome = pathname === ROUTES.home || pathname === '/staging' || pathname === '/staging/';
+    const isHome = isHomeLoaderPath(pathname);
     if (isFirstRender.current) {
       isFirstRender.current = false;
       if (isHome) return;
