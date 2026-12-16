@@ -1,22 +1,23 @@
 import React, { useEffect, useState } from 'react';
+import Ola from 'ola';
 import { ROUTES } from '@/lib/routes';
 
 let hasPlayedInPageSession = false;
 
 const TOTAL_TICKS = 12;
-const DRAW_DURATION_MS = 2300;
-const EXIT_DURATION_MS = 550;
+const DRAW_DURATION_MS = 2500;
+const EXIT_DURATION_MS = 700;
 
 /**
- * Full-viewport architectural website loader inspired by blueprint line-draw reveals.
- * Draws the Dubai skyline (Cayan Tower, Burj Al Arab, Emirates Towers, Burj Khalifa,
- * Museum of the Future, Dubai Frame) in crisp SVG strokes, then sweeps open via an
- * upward curtain reveal into the live Klay site. Skips on SSR, admin routes, and
- * `prefers-reduced-motion: reduce`.
+ * Clean architectural Dubai skyline loader using smooth ease-in-out SVG stroke drawing
+ * and Ola number tweening. Frames the full Dubai skyline (Cayan Tower, Burj Al Arab,
+ * Emirates Towers, Burj Khalifa, Museum of the Future, Dubai Frame, DIFC Gate) with subtle
+ * UAE business-building context—no brand wordmark or skip button clutter.
  */
 export function DubaiSkylineLoader({ pathname }: { pathname: string }) {
   const [phase, setPhase] = useState<'idle' | 'drawing' | 'exiting' | 'done'>('idle');
   const [filledTicks, setFilledTicks] = useState(0);
+  const [percent, setPercent] = useState(0);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -38,20 +39,31 @@ export function DubaiSkylineLoader({ pathname }: { pathname: string }) {
     hasPlayedInPageSession = true;
     setPhase('drawing');
 
+    const counter = Ola({ value: 0 }, DRAW_DURATION_MS * 0.9);
+    counter.set({ value: 100 });
+
     const start = performance.now();
     let rafId = 0;
     let exitTimer = 0;
 
+    // Ease-in-out curve for smooth ("easy ease") visual pacing
+    const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
     const tick = (now: number) => {
       const elapsed = now - start;
-      const progress = Math.min(1, elapsed / DRAW_DURATION_MS);
-      const nextTicks = Math.min(TOTAL_TICKS, Math.floor(progress * TOTAL_TICKS));
-      setFilledTicks((prev) => (prev === nextTicks ? prev : nextTicks));
+      const linear = Math.min(1, elapsed / DRAW_DURATION_MS);
+      const eased = easeInOut(linear);
+      const nextTicks = Math.min(TOTAL_TICKS, Math.floor(eased * TOTAL_TICKS));
+      const nextPct = Math.min(100, Math.round(counter.value));
 
-      if (progress < 1) {
+      setFilledTicks((prev) => (prev === nextTicks ? prev : nextTicks));
+      setPercent((prev) => (prev === nextPct ? prev : nextPct));
+
+      if (linear < 1) {
         rafId = requestAnimationFrame(tick);
       } else {
         setFilledTicks(TOTAL_TICKS);
+        setPercent(100);
         setPhase('exiting');
         exitTimer = window.setTimeout(() => {
           setPhase('done');
@@ -61,28 +73,11 @@ export function DubaiSkylineLoader({ pathname }: { pathname: string }) {
 
     rafId = requestAnimationFrame(tick);
 
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        cancelAnimationFrame(rafId);
-        window.clearTimeout(exitTimer);
-        setPhase('exiting');
-        window.setTimeout(() => setPhase('done'), 250);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-
     return () => {
       cancelAnimationFrame(rafId);
       window.clearTimeout(exitTimer);
-      window.removeEventListener('keydown', onKeyDown);
     };
   }, [pathname]);
-
-  const handleSkip = () => {
-    setFilledTicks(TOTAL_TICKS);
-    setPhase('exiting');
-    window.setTimeout(() => setPhase('done'), 250);
-  };
 
   if (phase === 'idle' || phase === 'done') {
     return null;
@@ -93,134 +88,95 @@ export function DubaiSkylineLoader({ pathname }: { pathname: string }) {
   return (
     <div
       role="status"
-      aria-label="Loading Klay Consultants Dubai experience"
-      className={`fixed inset-0 z-[100] flex flex-col justify-between overflow-hidden bg-[#061626] text-[#FBFBFB] transition-transform duration-500 ease-[cubic-bezier(0.76,0,0.24,1)] ${
+      aria-label="Loading Dubai business setup experience"
+      className={`fixed inset-0 z-[100] flex flex-col justify-between overflow-hidden bg-[#061626] text-[#FBFBFB] transition-transform duration-700 ease-[cubic-bezier(0.45,0.05,0.25,1)] ${
         isExiting ? '-translate-y-full pointer-events-none' : 'translate-y-0'
       }`}
     >
-      {/* Blueprint drafting grid lines */}
+      {/* Subtle blueprint drafting grid */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage:
-            'linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px)',
+            'linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.04) 1px, transparent 1px)',
           backgroundSize: '16.666% 20%',
         }}
       />
 
-      {/* Emerald horizon ambient glow */}
+      {/* Soft emerald horizon glow behind Burj Khalifa */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-[radial-gradient(ellipse_at_bottom,rgba(34,197,94,0.16),transparent_70%)]"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-64 bg-[radial-gradient(ellipse_at_bottom,rgba(34,197,94,0.14),transparent_70%)]"
       />
 
-      {/* Top HUD Bar: Status Left | 12 Segmented Ticks Center | Skip Right */}
-      <div className="relative z-10 flex items-center justify-between px-5 sm:px-8 pt-5 sm:pt-6">
-        <span className="font-mono text-[10px] sm:text-xs tracking-[0.2em] uppercase text-white/75">
-          LOADING EXPERIENCE...
-        </span>
-
-        {/* 12 segmented pill progress meter */}
-        <div className="hidden sm:flex items-center gap-1" aria-hidden="true">
+      {/* Clean Minimal Top Meter */}
+      <div className="relative z-10 flex items-center justify-center gap-3 pt-7 sm:pt-9 px-6">
+        <div className="flex items-center gap-1" aria-hidden="true">
           {Array.from({ length: TOTAL_TICKS }).map((_, idx) => {
             const active = idx < filledTicks;
             return (
               <span
                 key={idx}
-                className={`h-3.5 w-1.5 rounded-[2px] border transition-colors duration-150 ${
-                  active ? 'bg-[#22C55E] border-[#22C55E]' : 'bg-transparent border-white/30'
+                className={`h-3 w-1.5 rounded-[2px] border transition-colors duration-300 ease-in-out ${
+                  active ? 'bg-[#22C55E] border-[#22C55E]' : 'bg-transparent border-white/25'
                 }`}
               />
             );
           })}
         </div>
-
-        <button
-          type="button"
-          onClick={handleSkip}
-          className="font-mono text-[10px] sm:text-xs tracking-[0.18em] uppercase text-white/75 hover:text-[#22C55E] transition-colors cursor-pointer"
-        >
-          SKIP INTRO →
-        </button>
+        <span className="font-mono text-[11px] tracking-[0.2em] text-white/60 tabular-nums">
+          {String(percent).padStart(2, '0')}%
+        </span>
       </div>
 
-      {/* Mobile segmented meter centered under HUD */}
-      <div className="relative z-10 flex sm:hidden justify-center gap-1 mt-3" aria-hidden="true">
-        {Array.from({ length: TOTAL_TICKS }).map((_, idx) => {
-          const active = idx < filledTicks;
-          return (
-            <span
-              key={idx}
-              className={`h-3 w-1.5 rounded-[2px] border transition-colors duration-150 ${
-                active ? 'bg-[#22C55E] border-[#22C55E]' : 'bg-transparent border-white/30'
-              }`}
-            />
-          );
-        })}
-      </div>
-
-      {/* Oversized Outlined Wordmark ("KLAY") */}
-      <div className="relative z-10 px-4 sm:px-10 pt-4 sm:pt-8">
-        <svg viewBox="0 0 1200 220" className="w-full h-auto max-h-[24vh]" aria-hidden="true">
-          <text
-            x="50%"
-            y="175"
-            textAnchor="middle"
-            className="font-heading uppercase"
-            style={{
-              fontSize: '195px',
-              fontWeight: 500,
-              letterSpacing: '0.18em',
-              fill: 'rgba(255,255,255,0.03)',
-              stroke: 'rgba(251,251,251,0.72)',
-              strokeWidth: '1.5px',
-              strokeDasharray: 1000,
-              strokeDashoffset: 1000,
-              animation: `klayStrokeDraw ${DRAW_DURATION_MS * 0.75}ms cubic-bezier(0.22,1,0.36,1) forwards`,
-            }}
-          >
-            KLAY
-          </text>
-        </svg>
-        <p className="mt-1 text-center font-mono text-[10px] sm:text-xs tracking-[0.26em] uppercase text-[#22C55E]/90">
-          DUBAI · SOVEREIGN CORPORATE ADVISORY
+      {/* Subtle Hint of Building Business in Dubai */}
+      <div className="relative z-10 mx-auto max-w-xl px-6 text-center animate-[klayFadeEase_900ms_ease-in-out_forwards]">
+        <p className="font-mono text-[10px] sm:text-xs tracking-[0.28em] uppercase text-[#22C55E]/90 mb-2">
+          INCORPORATING IN DUBAI
+        </p>
+        <p className="font-heading text-base sm:text-xl font-normal tracking-[-0.02em] text-white/80">
+          Building foundations across Mainland, Free Zones &amp; DIFC.
         </p>
       </div>
 
-      {/* Bottom Dubai Architectural Skyline SVG Line-Draw */}
-      <div className="relative z-10 w-full mt-auto">
+      {/* Entire Dubai Skyline (Full Width Framed, Uncropped) */}
+      <div className="relative z-10 w-full max-w-6xl mx-auto px-3 sm:px-8 mt-auto">
         <svg
-          viewBox="0 0 1440 320"
-          className="w-full h-[30vh] sm:h-auto sm:max-h-[42vh] block"
-          preserveAspectRatio="xMidYMax slice"
+          viewBox="0 0 1440 360"
+          className="w-full h-auto max-h-[46vh] block"
+          preserveAspectRatio="xMidYMax meet"
           aria-hidden="true"
         >
           <style>{`
-            @keyframes klayStrokeDraw {
+            @keyframes klaySkylineEase {
               from { stroke-dashoffset: 1000; }
               to { stroke-dashoffset: 0; }
             }
+            @keyframes klayFadeEase {
+              from { opacity: 0; transform: translateY(8px); }
+              to { opacity: 1; transform: translateY(0); }
+            }
           `}</style>
 
-          {/* Continuous base horizon + architectural skyline contour */}
+          {/* Continuous skyline contour: Cayan Tower -> Burj Al Arab -> Emirates Towers -> Burj Khalifa -> Museum of the Future -> Dubai Frame -> DIFC Gate */}
           <path
             pathLength={1000}
-            d="M 0 308 L 58 308 L 58 240 L 92 225 L 92 308 L 122 308
-               L 122 195 Q 134 155 152 132 L 168 132 Q 158 175 162 308
-               L 200 308 L 200 250 L 235 250 L 235 308 L 270 308
-               L 270 280 Q 332 210 342 86 L 342 54 L 346 86 Q 354 185 398 258 L 368 265 L 368 308
-               L 432 308 L 432 162 L 478 130 L 478 308 L 494 308 L 494 148 L 534 118 L 534 308
-               L 575 308 L 575 248 L 615 248 L 615 308 L 642 308
-               L 642 262 L 664 262 L 664 218 L 682 218 L 682 172 L 698 172 L 698 124
-               L 710 124 L 710 74 L 717 74 L 720 14 L 723 74 L 730 74 L 730 124
-               L 742 124 L 742 172 L 758 172 L 758 218 L 776 218 L 776 262 L 798 262 L 798 308
-               L 840 308 L 840 232 L 882 232 L 882 308 L 916 308
-               L 920 264 Q 960 190 1010 218 Q 1052 242 1034 294 L 1030 308
-               L 1072 308 L 1072 195 L 1118 195 L 1118 308
-               L 1152 308 L 1152 146 L 1226 146 L 1226 308
-               L 1264 308 L 1264 222 L 1308 198 L 1352 222 L 1352 308
-               L 1384 308 L 1384 248 L 1440 248"
+            d="M 16 346 L 64 346 L 64 268 L 98 250 L 98 346 L 128 346
+               L 128 214 Q 140 166 158 142 L 176 142 Q 166 188 170 346
+               L 206 346 L 206 276 L 240 276 L 240 346 L 274 346
+               L 274 314 Q 338 232 348 102 L 348 66 L 352 102 Q 360 208 404 286 L 374 294 L 374 346
+               L 436 346 L 436 184 L 482 148 L 482 346 L 498 346 L 498 168 L 538 134 L 538 346
+               L 578 346 L 578 274 L 618 274 L 618 346 L 644 346
+               L 644 294 L 664 294 L 664 246 L 682 246 L 682 196 L 698 196 L 698 144
+               L 710 144 L 710 88 L 717 88 L 720 14 L 723 88 L 730 88 L 730 144
+               L 742 144 L 742 196 L 758 196 L 758 246 L 776 246 L 776 294 L 796 294 L 796 346
+               L 836 346 L 836 258 L 876 258 L 876 346 L 910 346
+               L 914 298 Q 954 216 1006 246 Q 1048 270 1030 330 L 1026 346
+               L 1068 346 L 1068 220 L 1114 220 L 1114 346
+               L 1148 346 L 1148 164 L 1222 164 L 1222 346
+               L 1258 346 L 1258 226 L 1286 226 L 1286 206 L 1336 206 L 1336 226 L 1364 226 L 1364 346
+               L 1392 346 L 1392 274 L 1424 274 L 1424 346"
             fill="none"
             stroke="#FBFBFB"
             strokeWidth="2"
@@ -229,17 +185,18 @@ export function DubaiSkylineLoader({ pathname }: { pathname: string }) {
             strokeDasharray={1000}
             strokeDashoffset={1000}
             style={{
-              animation: `klayStrokeDraw ${DRAW_DURATION_MS}ms cubic-bezier(0.42,0,0.25,1) forwards`,
+              animation: `klaySkylineEase ${DRAW_DURATION_MS}ms cubic-bezier(0.45,0.05,0.25,1) forwards`,
             }}
           />
 
-          {/* Secondary architectural interior lines: Burj Al Arab mast + Museum torus hole + Dubai Frame cutout */}
+          {/* Architectural structural details (Burj Khalifa tiers, Burj Al Arab mast, Museum eye, Dubai Frame portal, DIFC Gate arch) */}
           <path
             pathLength={1000}
-            d="M 344 54 L 344 308 M 292 242 L 368 242 M 310 198 L 364 198
-               M 720 74 L 720 308 M 698 172 L 742 172 M 682 218 L 758 218
-               M 946 268 Q 978 232 1004 252 Q 1018 272 982 288 Q 946 292 946 268 Z
-               M 1168 164 L 1210 164 L 1210 308 L 1168 308 Z"
+            d="M 350 66 L 350 346 M 298 270 L 374 270 M 316 222 L 370 222
+               M 720 88 L 720 346 M 698 196 L 742 196 M 682 246 L 758 246 M 664 294 L 776 294
+               M 940 302 Q 974 264 1000 286 Q 1014 306 978 324 Q 940 328 940 302 Z
+               M 1164 182 L 1206 182 L 1206 346 L 1164 346 Z
+               M 1292 346 L 1292 262 L 1330 262 L 1330 346"
             fill="none"
             stroke="#22C55E"
             strokeWidth="1.5"
@@ -249,7 +206,7 @@ export function DubaiSkylineLoader({ pathname }: { pathname: string }) {
             strokeDasharray={1000}
             strokeDashoffset={1000}
             style={{
-              animation: `klayStrokeDraw ${DRAW_DURATION_MS * 0.9}ms cubic-bezier(0.22,1,0.36,1) 180ms forwards`,
+              animation: `klaySkylineEase ${DRAW_DURATION_MS * 0.92}ms cubic-bezier(0.45,0.05,0.25,1) 180ms forwards`,
             }}
           />
         </svg>
