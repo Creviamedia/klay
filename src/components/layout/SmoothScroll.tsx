@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import 'lenis/dist/lenis.css';
 
 /**
  * Enables buttery inertial scrolling across public marketing pages via Lenis.
@@ -18,8 +19,9 @@ export function SmoothScroll({ disabled = false }: { disabled?: boolean }) {
         if (destroyed) return;
         instance = new Lenis({
           autoRaf: true,
-          duration: 1.1,
+          lerp: 0.085,
           smoothWheel: true,
+          wheelMultiplier: 0.95,
         });
       })
       .catch(() => {
