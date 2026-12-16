@@ -12,8 +12,18 @@ import {
   type SetupOptions,
   type CurrencyCode,
 } from '@/lib/calculator-engine';
-import { Check, ArrowRight, Sliders, Award, DollarSign, PieChart, ShieldCheck } from 'lucide-react';
+import {
+  Check,
+  ArrowRight,
+  Sliders,
+  Award,
+  DollarSign,
+  PieChart,
+  ShieldCheck,
+  Info,
+} from 'lucide-react';
 import { submitIntakeDossier } from '@/lib/intake-conduit';
+import RichPopover from '@/components/smoothui/rich-popover';
 
 export function VariantC_FinancialSliders() {
   const [currency, setCurrency] = useState<CurrencyCode>('AED');
@@ -402,8 +412,23 @@ export function VariantC_FinancialSliders() {
                 <div className="flex items-start gap-2">
                   <span className="w-2.5 h-2.5 rounded-sm bg-[#16A34A] mt-1 shrink-0" />
                   <div>
-                    <span className="text-[#0C2D48]/60 text-[11px] block">
+                    <span className="text-[#0C2D48]/60 text-[11px] flex items-center gap-1">
                       Licensing ({categoryTotals.licensing.pct}%)
+                      <RichPopover
+                        title="Trade Licence & Registration"
+                        description="Covers official UAE authority registration, initial approval, trade name reservation, and commercial licence issuance."
+                        actionLabel="Compare Jurisdictions"
+                        actionHref="/services/"
+                        trigger={
+                          <button
+                            type="button"
+                            aria-label="About licensing fees"
+                            className="text-[#0C2D48]/45 hover:text-[#16A34A] transition-colors"
+                          >
+                            <Info className="w-3 h-3" />
+                          </button>
+                        }
+                      />
                     </span>
                     <span className="font-mono font-bold text-[#0C2D48]">
                       {formatAmount(categoryTotals.licensing.aed)}
@@ -414,8 +439,23 @@ export function VariantC_FinancialSliders() {
                 <div className="flex items-start gap-2">
                   <span className="w-2.5 h-2.5 rounded-sm bg-[#0C2D48] mt-1 shrink-0" />
                   <div>
-                    <span className="text-[#0C2D48]/60 text-[11px] block">
+                    <span className="text-[#0C2D48]/60 text-[11px] flex items-center gap-1">
                       Visas ({categoryTotals.visas.pct}%)
+                      <RichPopover
+                        title="Immigration & UAE Residency"
+                        description="Includes Establishment Card, e-Channel/ICP entry permit, medical fitness test, Emirates ID biometrics, and visa stamping."
+                        actionLabel="Golden Visa Guide"
+                        actionHref="/golden-visa/"
+                        trigger={
+                          <button
+                            type="button"
+                            aria-label="About visa fees"
+                            className="text-[#0C2D48]/45 hover:text-[#16A34A] transition-colors"
+                          >
+                            <Info className="w-3 h-3" />
+                          </button>
+                        }
+                      />
                     </span>
                     <span className="font-mono font-bold text-[#0C2D48]">
                       {formatAmount(categoryTotals.visas.aed)}
@@ -426,8 +466,23 @@ export function VariantC_FinancialSliders() {
                 <div className="flex items-start gap-2">
                   <span className="w-2.5 h-2.5 rounded-sm bg-[#0284C7] mt-1 shrink-0" />
                   <div>
-                    <span className="text-[#0C2D48]/60 text-[11px] block">
+                    <span className="text-[#0C2D48]/60 text-[11px] flex items-center gap-1">
                       Premises ({categoryTotals.premises.pct}%)
+                      <RichPopover
+                        title="Lease, Ejari & Flexi-Desk"
+                        description="Flexi-desk, shared co-working, or dedicated office lease required to activate visa quota and pass bank KYC."
+                        actionLabel="Mainland Requirements"
+                        actionHref="/services/mainland-company-setup/"
+                        trigger={
+                          <button
+                            type="button"
+                            aria-label="About premises fees"
+                            className="text-[#0C2D48]/45 hover:text-[#16A34A] transition-colors"
+                          >
+                            <Info className="w-3 h-3" />
+                          </button>
+                        }
+                      />
                     </span>
                     <span className="font-mono font-bold text-[#0C2D48]">
                       {formatAmount(categoryTotals.premises.aed)}
@@ -438,8 +493,23 @@ export function VariantC_FinancialSliders() {
                 <div className="flex items-start gap-2">
                   <span className="w-2.5 h-2.5 rounded-sm bg-[#D97706] mt-1 shrink-0" />
                   <div>
-                    <span className="text-[#0C2D48]/60 text-[11px] block">
+                    <span className="text-[#0C2D48]/60 text-[11px] flex items-center gap-1">
                       Advisory ({categoryTotals.advisory.pct}%)
+                      <RichPopover
+                        title="PRO, Tax & Banking Setup"
+                        description="End-to-end PRO liaison, UAE Corporate Tax FTA registration, and bank-ready KYC compliance file preparation."
+                        actionLabel="Corporate Banking Guide"
+                        actionHref="/services/corporate-bank-account/"
+                        trigger={
+                          <button
+                            type="button"
+                            aria-label="About advisory fees"
+                            className="text-[#0C2D48]/45 hover:text-[#16A34A] transition-colors"
+                          >
+                            <Info className="w-3 h-3" />
+                          </button>
+                        }
+                      />
                     </span>
                     <span className="font-mono font-bold text-[#0C2D48]">
                       {formatAmount(categoryTotals.advisory.aed)}

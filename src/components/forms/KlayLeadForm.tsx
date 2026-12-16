@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { submitIntakeDossier } from '@/lib/intake-conduit';
+import FloatInput from '@/components/smoothui/float-input';
 
 export type JurisdictionOption = 'Free Zone' | 'Mainland DED' | 'Offshore' | 'DIFC / ADGM';
 export type TimelineOption = 'Immediate (1-2 weeks)' | '1-3 months' | 'Planning stage';
@@ -517,82 +518,66 @@ export function KlayLeadForm({
           </div>
 
           {/* 2. NAME & EMAIL ROW */}
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 pt-2">
             {/* Full Name */}
-            <div>
-              <label
-                htmlFor={nameId}
-                className={cn(
-                  'block text-xs font-bold uppercase tracking-wider mb-1',
-                  isDark ? 'text-white/90' : 'text-[#0C2D48]'
-                )}
-              >
-                Full Name <span className="text-[#E8A72E]">*</span>
-              </label>
-              <div className="relative">
-                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-                  <User
-                    className={cn('h-3.5 w-3.5', isDark ? 'text-white/40' : 'text-[#64748B]')}
-                    aria-hidden="true"
-                  />
-                </div>
-                <input
-                  id={nameId}
-                  name="name"
-                  type="text"
-                  required
-                  autoComplete="name"
-                  disabled={status === 'submitting'}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Tariq Al Mansoor"
-                  className={cn(
-                    'w-full rounded-xl py-2 pl-8 pr-3 text-xs sm:text-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C37A]',
-                    isDark
-                      ? 'border border-white/20 bg-white/[0.08] text-white placeholder-white/40 focus:border-[#E8C37A] focus:bg-white/[0.14]'
-                      : 'border border-[#0C2D48]/20 bg-white text-[#0C2D48] placeholder-[#64748B]/60 focus:border-[#0C2D48]'
-                  )}
+            <FloatInput
+              id={nameId}
+              name="name"
+              type="text"
+              required
+              autoComplete="name"
+              disabled={status === 'submitting'}
+              value={name}
+              onChange={setName}
+              label="Full Name *"
+              placeholder="e.g. Tariq Al Mansoor"
+              icon={
+                <User
+                  className={cn('h-3.5 w-3.5', isDark ? 'text-white/40' : 'text-[#64748B]')}
+                  aria-hidden="true"
                 />
-              </div>
-            </div>
+              }
+              inputClassName={cn(
+                'rounded-xl py-2.5 text-xs sm:text-sm',
+                isDark
+                  ? 'border-white/20 bg-[#0A1E30] text-white placeholder-white/40 focus:border-[#E8C37A]'
+                  : 'border-[#0C2D48]/20 bg-white text-[#0C2D48] placeholder-[#64748B]/60 focus:border-[#0C2D48]'
+              )}
+              labelClassName={cn(
+                'text-xs font-medium',
+                isDark ? 'bg-[#0A1E30] text-white/70' : 'bg-white text-[#64748B]'
+              )}
+            />
 
             {/* Business Email */}
-            <div>
-              <label
-                htmlFor={emailId}
-                className={cn(
-                  'block text-xs font-bold uppercase tracking-wider mb-1',
-                  isDark ? 'text-white/90' : 'text-[#0C2D48]'
-                )}
-              >
-                Business Email <span className="text-[#E8A72E]">*</span>
-              </label>
-              <div className="relative">
-                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-                  <Mail
-                    className={cn('h-3.5 w-3.5', isDark ? 'text-white/40' : 'text-[#64748B]')}
-                    aria-hidden="true"
-                  />
-                </div>
-                <input
-                  id={emailId}
-                  name="email"
-                  type="email"
-                  required
-                  autoComplete="email"
-                  disabled={status === 'submitting'}
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@company.com"
-                  className={cn(
-                    'w-full rounded-xl py-2 pl-8 pr-3 text-xs sm:text-sm transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8C37A]',
-                    isDark
-                      ? 'border border-white/20 bg-white/[0.08] text-white placeholder-white/40 focus:border-[#E8C37A] focus:bg-white/[0.14]'
-                      : 'border border-[#0C2D48]/20 bg-white text-[#0C2D48] placeholder-[#64748B]/60 focus:border-[#0C2D48]'
-                  )}
+            <FloatInput
+              id={emailId}
+              name="email"
+              type="email"
+              required
+              autoComplete="email"
+              disabled={status === 'submitting'}
+              value={email}
+              onChange={setEmail}
+              label="Business Email *"
+              placeholder="name@company.com"
+              icon={
+                <Mail
+                  className={cn('h-3.5 w-3.5', isDark ? 'text-white/40' : 'text-[#64748B]')}
+                  aria-hidden="true"
                 />
-              </div>
-            </div>
+              }
+              inputClassName={cn(
+                'rounded-xl py-2.5 text-xs sm:text-sm',
+                isDark
+                  ? 'border-white/20 bg-[#0A1E30] text-white placeholder-white/40 focus:border-[#E8C37A]'
+                  : 'border-[#0C2D48]/20 bg-white text-[#0C2D48] placeholder-[#64748B]/60 focus:border-[#0C2D48]'
+              )}
+              labelClassName={cn(
+                'text-xs font-medium',
+                isDark ? 'bg-[#0A1E30] text-white/70' : 'bg-white text-[#64748B]'
+              )}
+            />
           </div>
 
           {/* 3. PHONE / WHATSAPP WITH DIAL CODE PREFIX */}

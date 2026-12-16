@@ -18,15 +18,20 @@ const LABEL_TRANSITION = {
 };
 
 export interface FloatInputProps {
+  autoComplete?: string;
   className?: string;
   defaultValue?: string;
   disabled?: boolean;
   icon?: React.ReactNode;
+  id?: string;
   inputClassName?: string;
   label: string;
   labelClassName?: string;
+  name?: string;
   onChange?: (value: string) => void;
   placeholder?: string;
+  required?: boolean;
+  type?: string;
   value?: string;
 }
 
@@ -41,6 +46,11 @@ export default function FloatInput({
   inputClassName = '',
   labelClassName = '',
   icon,
+  id,
+  name,
+  type = 'text',
+  required = false,
+  autoComplete,
 }: FloatInputProps) {
   const [internalValue, setInternalValue] = useState(defaultValue);
   const isControlled = value !== undefined;
@@ -50,7 +60,7 @@ export default function FloatInput({
   const isFloating = !!val || isFocused;
   const shouldReduceMotion = useReducedMotion();
   const reactId = useId();
-  const inputId = `float-input-${reactId.replace(/:/g, '')}`;
+  const inputId = id || `float-input-${reactId.replace(/:/g, '')}`;
 
   const getLabelAnimation = () => {
     if (shouldReduceMotion) {
@@ -93,6 +103,7 @@ export default function FloatInput({
       ) : null}
       <input
         aria-label={label}
+        autoComplete={autoComplete}
         className={cn(
           'peer w-full rounded-sm border bg-background px-3 py-2 text-base outline-none transition focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:text-sm',
           icon ? 'pl-10' : '',
@@ -100,6 +111,7 @@ export default function FloatInput({
         )}
         disabled={disabled}
         id={inputId}
+        name={name}
         onBlur={() => setIsFocused(false)}
         onChange={(e) => {
           if (!isControlled) {
@@ -110,13 +122,15 @@ export default function FloatInput({
         onFocus={() => setIsFocused(true)}
         placeholder={isFloating ? placeholder : ''}
         ref={inputRef}
-        type="text"
+        required={required}
+        type={type}
         value={val}
       />
       <motion.label
         animate={getLabelAnimation()}
         className={cn(
-          'pointer-events-none absolute top-1/2 left-3 origin-left -translate-y-1/2 rounded-sm border border-transparent bg-background px-1 text-foreground',
+          'pointer-events-none absolute top-1/2 origin-left -translate-y-1/2 rounded-sm border border-transparent bg-background px-1 text-foreground',
+          icon ? 'left-9' : 'left-3',
           labelClassName
         )}
         htmlFor={inputId}
