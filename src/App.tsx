@@ -11,6 +11,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { Footer } from '@/components/layout/Footer';
 import { SiteBackground } from '@/components/layout/SiteBackground';
+import { DubaiSkylineLoader } from '@/components/layout/DubaiSkylineLoader';
 import { ROUTES } from '@/lib/routes';
 import { captureException } from '@/lib/sentry';
 
@@ -184,6 +185,7 @@ export function SiteRoutes() {
     <>
       <PageMetadata />
       <ScrollToTop />
+      <DubaiSkylineLoader pathname={pathname} />
       {!isAdminRoute && !isHomePage && !isBusinessSetupPage && !isCostCalculatorPage && (
         <SiteBackground />
       )}
