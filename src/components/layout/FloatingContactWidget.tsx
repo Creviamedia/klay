@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Instagram, MessageSquareText, Phone } from 'lucide-react';
+import { Instagram, MessageCircleMore, Phone, X } from 'lucide-react';
 import { CONTACT_CHANNELS } from '@/lib/contact';
 
 type ContactAction = {
@@ -83,9 +83,7 @@ export function FloatingContactWidget() {
     };
   }, [open]);
 
-  const transition = prefersReducedMotion
-    ? { duration: 0.12 }
-    : itemTransition;
+  const transition = prefersReducedMotion ? { duration: 0.12 } : itemTransition;
   const renderAction = (action: ContactAction, index: number) => {
     const motionProps = {
       initial: { y: 0, opacity: 0, scale: 0.65 },
@@ -114,10 +112,7 @@ export function FloatingContactWidget() {
 
   return (
     <>
-      <div
-        ref={rootRef}
-        className="fcw-stage"
-      >
+      <div ref={rootRef} className="fcw-stage">
         <div
           className="fcw-actions"
           id="floating-contact-actions"
@@ -139,7 +134,7 @@ export function FloatingContactWidget() {
           aria-controls="floating-contact-actions"
         >
           <span className="fcw-toggle-icon">
-            <MessageSquareText aria-hidden="true" />
+            {open ? <X aria-hidden="true" /> : <MessageCircleMore aria-hidden="true" />}
           </span>
         </motion.button>
       </div>
