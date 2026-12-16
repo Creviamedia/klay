@@ -11,6 +11,12 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { Footer } from '@/components/layout/Footer';
 import { SiteBackground } from '@/components/layout/SiteBackground';
+import { DubaiSkylineLoader } from '@/components/layout/DubaiSkylineLoader';
+import {
+  RouteLoaderVisual,
+  RouteTransitionLoader,
+} from '@/components/layout/RouteTransitionLoader';
+import { SmoothScroll, scrollPageWithLenis } from '@/components/layout/SmoothScroll';
 import { ROUTES } from '@/lib/routes';
 import { captureException } from '@/lib/sentry';
 
@@ -156,13 +162,24 @@ function ScrollToTop() {
 
   useEffect(() => {
     if (hash) {
-      document.getElementById(hash.slice(1))?.scrollIntoView();
-    } else {
-      const previousBehavior = document.documentElement.style.scrollBehavior;
-      document.documentElement.style.scrollBehavior = 'auto';
-      window.scrollTo(0, 0);
-      document.documentElement.style.scrollBehavior = previousBehavior;
+      const id = hash.slice(1);
+      const el = document.getElementById(id);
+      if (el) {
+        scrollPageWithLenis(el);
+        return;
+      }
+      // Retry briefly when navigating across routes while lazy chunks resolve
+      let attempts = 0;
+      const timer = window.setInterval(() => {
+        const target = document.getElementById(id);
+        if (target || attempts++ >= 15) {
+          window.clearInterval(timer);
+          if (target) scrollPageWithLenis(target);
+        }
+      }, 60);
+      return () => window.clearInterval(timer);
     }
+    scrollPageWithLenis(0, { immediate: true });
   }, [pathname, hash]);
 
   return null;
@@ -184,6 +201,9 @@ export function SiteRoutes() {
     <>
       <PageMetadata />
       <ScrollToTop />
+      <SmoothScroll disabled={isAdminRoute} />
+      <DubaiSkylineLoader pathname={pathname} />
+      <RouteTransitionLoader pathname={pathname} />
       {!isAdminRoute && !isHomePage && !isBusinessSetupPage && !isCostCalculatorPage && (
         <SiteBackground />
       )}
@@ -199,7 +219,7 @@ export function SiteRoutes() {
       {/* Top Header removed in favor of unified sovereign bottom FloatingDock */}
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         <ChunkErrorBoundary key={pathname}>
-          <Suspense fallback={null}>
+          <Suspense fallback={isAdminRoute ? null : <RouteLoaderVisual />}>
             <ChunkLoadSuccess />
             <Routes>
               {/* Sovereign Admin Portal Routes - Mounted BEFORE /:slug */}
