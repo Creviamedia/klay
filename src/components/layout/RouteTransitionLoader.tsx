@@ -26,8 +26,8 @@ export function RouteLoaderVisual({ exiting = false }: { exiting?: boolean }) {
         willChange: 'opacity',
         transition: `opacity ${FADE_DURATION_MS}ms cubic-bezier(0.37, 0, 0.63, 1)`,
       }}
-      className={`fixed inset-0 z-[85] bg-white pointer-events-none ${
-        exiting ? 'opacity-0' : 'opacity-100'
+      className={`fixed inset-0 z-[85] bg-white ${
+        exiting ? 'opacity-0 pointer-events-none' : 'opacity-100 pointer-events-auto'
       }`}
     >
       <style>{`
@@ -47,6 +47,12 @@ export function RouteLoaderVisual({ exiting = false }: { exiting?: boolean }) {
           animation: klayGhostLoading 800ms ease-in-out infinite alternate;
           background-color: rgba(227, 232, 235, 0.45);
           border-radius: 0.45rem;
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .klay-ghost-block,
+          .klay-ghost-bar {
+            animation: none !important;
+          }
         }
       `}</style>
 
@@ -155,7 +161,7 @@ export function RouteLoaderVisual({ exiting = false }: { exiting?: boolean }) {
             />
           </svg>
           <div className="mt-3 h-[2px] w-full overflow-hidden rounded-full bg-[#e3e8eb]">
-            <div className="h-full w-full origin-left bg-[#16A34A] animate-[klayGhostBar_650ms_cubic-bezier(0.37,0,0.63,1)_forwards]" />
+            <div className="klay-ghost-bar h-full w-full origin-left bg-[#16A34A] animate-[klayGhostBar_650ms_cubic-bezier(0.37,0,0.63,1)_forwards]" />
           </div>
         </div>
       </div>

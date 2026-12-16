@@ -538,14 +538,14 @@ export function KlayLeadForm({
                 />
               }
               inputClassName={cn(
-                'rounded-xl py-2.5 text-xs sm:text-sm',
+                'rounded-xl py-2.5 text-base md:text-sm',
                 isDark
                   ? 'border-white/20 bg-[#0A1E30] text-white placeholder-white/40 focus:border-[#E8C37A]'
                   : 'border-[#0C2D48]/20 bg-white text-[#0C2D48] placeholder-[#64748B]/60 focus:border-[#0C2D48]'
               )}
               labelClassName={cn(
                 'text-xs font-medium',
-                isDark ? 'bg-[#0A1E30] text-white/70' : 'bg-white text-[#64748B]'
+                isDark ? 'bg-[#0A1E30] text-white/75' : 'bg-white text-[#64748B]'
               )}
             />
 
@@ -568,14 +568,14 @@ export function KlayLeadForm({
                 />
               }
               inputClassName={cn(
-                'rounded-xl py-2.5 text-xs sm:text-sm',
+                'rounded-xl py-2.5 text-base md:text-sm',
                 isDark
                   ? 'border-white/20 bg-[#0A1E30] text-white placeholder-white/40 focus:border-[#E8C37A]'
                   : 'border-[#0C2D48]/20 bg-white text-[#0C2D48] placeholder-[#64748B]/60 focus:border-[#0C2D48]'
               )}
               labelClassName={cn(
                 'text-xs font-medium',
-                isDark ? 'bg-[#0A1E30] text-white/70' : 'bg-white text-[#64748B]'
+                isDark ? 'bg-[#0A1E30] text-white/75' : 'bg-white text-[#64748B]'
               )}
             />
           </div>

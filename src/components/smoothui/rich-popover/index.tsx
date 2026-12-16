@@ -91,9 +91,13 @@ export default function RichTooltip({
     const actionClassName = 'bg-white text-black hover:bg-white/90 dark:bg-white dark:text-black';
 
     if (actionHref) {
+      const isExternal = /^https?:\/\//i.test(actionHref);
       return (
         <SmoothButton asChild className={actionClassName} shape="pill" size="xs" variant="solid">
-          <a href={actionHref} rel="noopener noreferrer" target="_blank">
+          <a
+            href={actionHref}
+            {...(isExternal ? { rel: 'noopener noreferrer', target: '_blank' } : {})}
+          >
             <Play className="h-3.5 w-3.5" /> {actionLabel}
           </a>
         </SmoothButton>
@@ -124,6 +128,7 @@ export default function RichTooltip({
           align={align}
           asChild
           className={cn('z-50', className)}
+          collisionPadding={16}
           side={side}
           sideOffset={8}
         >
@@ -133,7 +138,7 @@ export default function RichTooltip({
                 ? { opacity: 1 }
                 : { filter: 'blur(0px)', opacity: 1, scale: 1, y: 0 }
             }
-            className="relative rounded-2xl border border-white/10 bg-black px-4 py-3 text-white shadow-xl"
+            className="relative max-w-[calc(100vw-2rem)] rounded-2xl border border-white/10 bg-black px-4 py-3 text-white shadow-xl"
             exit={
               shouldReduceMotion
                 ? { opacity: 0, transition: { duration: 0 } }

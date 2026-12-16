@@ -68,13 +68,11 @@ export default function FloatInput({
     }
     if (isFloating) {
       return {
-        borderColor: 'var(--color-brand)',
-        color: 'var(--color-brand)',
         scale: 0.85,
-        y: -24,
+        y: -22,
       };
     }
-    return { color: 'var(--muted-foreground)', scale: 1, y: 0 };
+    return { scale: 1, y: 0 };
   };
 
   const getLabelStyle = () => {
@@ -83,13 +81,10 @@ export default function FloatInput({
     }
     if (isFloating) {
       return {
-        borderColor: 'var(--color-brand)',
-        color: 'var(--color-brand)',
-        transform: 'translateY(-24px) scale(0.85)',
+        transform: 'translateY(-22px) scale(0.85)',
       };
     }
     return {
-      color: 'var(--muted-foreground)',
       transform: 'translateY(0) scale(1)',
     };
   };
@@ -129,7 +124,7 @@ export default function FloatInput({
       <motion.label
         animate={getLabelAnimation()}
         className={cn(
-          'pointer-events-none absolute top-1/2 origin-left -translate-y-1/2 rounded-sm border border-transparent bg-background px-1 text-foreground',
+          'pointer-events-none absolute top-1/2 -mt-[0.65em] origin-left rounded-sm border border-transparent bg-background px-1 leading-tight text-foreground',
           icon ? 'left-9' : 'left-3',
           labelClassName
         )}

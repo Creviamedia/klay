@@ -33,7 +33,7 @@ export function DubaiSkylineLoader({ pathname }: { pathname: string }) {
       return;
     }
 
-    hasPlayedInPageSession = true;
+    let cancelled = false;
     setPhase('drawing');
 
     const counter = Ola({ value: 0 }, TOTAL_DRAW_MS * 0.92);
@@ -42,11 +42,15 @@ export function DubaiSkylineLoader({ pathname }: { pathname: string }) {
     const start = performance.now();
     let rafId = 0;
     let exitTimer = 0;
+    const sessionMarkTimer = window.setTimeout(() => {
+      if (!cancelled) hasPlayedInPageSession = true;
+    }, 120);
 
     // Sine ease-in-out ("easy ease") for continuous velocity glide
     const easeInOutSine = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
 
     const tick = (now: number) => {
+      if (cancelled) return;
       const linear = Math.min(1, (now - start) / TOTAL_DRAW_MS);
       const eased = easeInOutSine(linear);
 
@@ -61,6 +65,7 @@ export function DubaiSkylineLoader({ pathname }: { pathname: string }) {
       if (linear < 1) {
         rafId = requestAnimationFrame(tick);
       } else {
+        hasPlayedInPageSession = true;
         if (barRef.current) barRef.current.style.transform = 'scaleX(1)';
         if (percentRef.current) percentRef.current.textContent = '100%';
         setPhase('exiting');
@@ -73,6 +78,8 @@ export function DubaiSkylineLoader({ pathname }: { pathname: string }) {
     rafId = requestAnimationFrame(tick);
 
     return () => {
+      cancelled = true;
+      window.clearTimeout(sessionMarkTimer);
       cancelAnimationFrame(rafId);
       window.clearTimeout(exitTimer);
     };
@@ -160,6 +167,7 @@ export function DubaiSkylineLoader({ pathname }: { pathname: string }) {
               to { opacity: 1; transform: translate3d(0, 0, 0); }
             }
             .klay-stroke {
+              vector-effect: non-scaling-stroke;
               stroke-dasharray: 1000;
               stroke-dashoffset: 1000;
               will-change: stroke-dashoffset;

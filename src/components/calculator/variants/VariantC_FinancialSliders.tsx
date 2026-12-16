@@ -423,7 +423,7 @@ export function VariantC_FinancialSliders() {
                           <button
                             type="button"
                             aria-label="About licensing fees"
-                            className="text-[#0C2D48]/45 hover:text-[#16A34A] transition-colors"
+                            className="p-1.5 -m-1.5 inline-flex items-center justify-center rounded-full text-[#0C2D48]/45 hover:text-[#16A34A] transition-colors"
                           >
                             <Info className="w-3 h-3" />
                           </button>
@@ -450,7 +450,7 @@ export function VariantC_FinancialSliders() {
                           <button
                             type="button"
                             aria-label="About visa fees"
-                            className="text-[#0C2D48]/45 hover:text-[#16A34A] transition-colors"
+                            className="p-1.5 -m-1.5 inline-flex items-center justify-center rounded-full text-[#0C2D48]/45 hover:text-[#16A34A] transition-colors"
                           >
                             <Info className="w-3 h-3" />
                           </button>
@@ -477,7 +477,7 @@ export function VariantC_FinancialSliders() {
                           <button
                             type="button"
                             aria-label="About premises fees"
-                            className="text-[#0C2D48]/45 hover:text-[#16A34A] transition-colors"
+                            className="p-1.5 -m-1.5 inline-flex items-center justify-center rounded-full text-[#0C2D48]/45 hover:text-[#16A34A] transition-colors"
                           >
                             <Info className="w-3 h-3" />
                           </button>
@@ -504,7 +504,7 @@ export function VariantC_FinancialSliders() {
                           <button
                             type="button"
                             aria-label="About advisory fees"
-                            className="text-[#0C2D48]/45 hover:text-[#16A34A] transition-colors"
+                            className="p-1.5 -m-1.5 inline-flex items-center justify-center rounded-full text-[#0C2D48]/45 hover:text-[#16A34A] transition-colors"
                           >
                             <Info className="w-3 h-3" />
                           </button>
