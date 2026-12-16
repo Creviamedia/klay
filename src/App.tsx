@@ -12,6 +12,10 @@ import { NotFoundPage } from '@/pages/NotFoundPage';
 import { Footer } from '@/components/layout/Footer';
 import { SiteBackground } from '@/components/layout/SiteBackground';
 import { DubaiSkylineLoader } from '@/components/layout/DubaiSkylineLoader';
+import {
+  RouteLoaderVisual,
+  RouteTransitionLoader,
+} from '@/components/layout/RouteTransitionLoader';
 import { SmoothScroll } from '@/components/layout/SmoothScroll';
 import { ROUTES } from '@/lib/routes';
 import { captureException } from '@/lib/sentry';
@@ -188,6 +192,7 @@ export function SiteRoutes() {
       <ScrollToTop />
       <SmoothScroll disabled={isAdminRoute} />
       <DubaiSkylineLoader pathname={pathname} />
+      <RouteTransitionLoader pathname={pathname} />
       {!isAdminRoute && !isHomePage && !isBusinessSetupPage && !isCostCalculatorPage && (
         <SiteBackground />
       )}
@@ -203,7 +208,7 @@ export function SiteRoutes() {
       {/* Top Header removed in favor of unified sovereign bottom FloatingDock */}
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         <ChunkErrorBoundary key={pathname}>
-          <Suspense fallback={null}>
+          <Suspense fallback={isAdminRoute ? null : <RouteLoaderVisual />}>
             <ChunkLoadSuccess />
             <Routes>
               {/* Sovereign Admin Portal Routes - Mounted BEFORE /:slug */}
