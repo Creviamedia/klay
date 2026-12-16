@@ -12,6 +12,7 @@ import { NotFoundPage } from '@/pages/NotFoundPage';
 import { Footer } from '@/components/layout/Footer';
 import { SiteBackground } from '@/components/layout/SiteBackground';
 import { DubaiSkylineLoader } from '@/components/layout/DubaiSkylineLoader';
+import { SmoothScroll } from '@/components/layout/SmoothScroll';
 import { ROUTES } from '@/lib/routes';
 import { captureException } from '@/lib/sentry';
 
@@ -185,6 +186,7 @@ export function SiteRoutes() {
     <>
       <PageMetadata />
       <ScrollToTop />
+      <SmoothScroll disabled={isAdminRoute} />
       <DubaiSkylineLoader pathname={pathname} />
       {!isAdminRoute && !isHomePage && !isBusinessSetupPage && !isCostCalculatorPage && (
         <SiteBackground />
