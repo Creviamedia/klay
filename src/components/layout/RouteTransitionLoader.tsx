@@ -1,14 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ROUTES } from '@/lib/routes';
 
-const TRANSITION_DURATION_MS = 520;
+const TRANSITION_DURATION_MS = 650;
 const FADE_DURATION_MS = 280;
 
+const GHOST_ROWS = [
+  { delayA: 0, delayB: 200, delayC: 400, wA: 'w-48', wB: 'w-32' },
+  { delayA: 600, delayB: 800, delayC: 1000, wA: 'w-56', wB: 'w-24' },
+  { delayA: 1200, delayB: 1400, delayC: 1600, wA: 'w-40', wB: 'w-28' },
+  { delayA: 1800, delayB: 2000, delayC: 2200, wA: 'w-52', wB: 'w-20' },
+  { delayA: 2400, delayB: 2600, delayC: 2800, wA: 'w-44', wB: 'w-32' },
+];
+
 /**
- * Compact shared visual layer for route transitions & lazy-chunk loading:
- * - Desktop (`md:` and up): full-viewport architectural ghost wireframe loader
- * - Mobile (`< md`): compact centered mini Dubai skyline loader card
- * Always `pointer-events-none` so user taps and scrolling are never blocked.
+ * Full white-page route transition & lazy-chunk loader:
+ * - Desktop (`md:` and up): staggered `#e3e8eb` ghost-loading wave skeleton rows on white
+ * - Mobile (`< md`): centered compact Dubai skyline loader on a clean white page
  */
 export function RouteLoaderVisual({ exiting = false }: { exiting?: boolean }) {
   return (
@@ -19,44 +26,108 @@ export function RouteLoaderVisual({ exiting = false }: { exiting?: boolean }) {
         willChange: 'opacity',
         transition: `opacity ${FADE_DURATION_MS}ms cubic-bezier(0.37, 0, 0.63, 1)`,
       }}
-      className={`fixed inset-0 z-[85] pointer-events-none ${exiting ? 'opacity-0' : 'opacity-100'}`}
+      className={`fixed inset-0 z-[85] bg-white pointer-events-none ${
+        exiting ? 'opacity-0' : 'opacity-100'
+      }`}
     >
-      {/* DESKTOP: Architectural Ghost Skeleton Overlay */}
-      <div className="hidden md:flex h-full w-full flex-col justify-between bg-[#061626]/75 backdrop-blur-sm px-12 py-16">
-        <div className="mx-auto w-full max-w-6xl space-y-8 animate-pulse">
-          <div className="h-3 w-36 rounded-full bg-[#22C55E]/30" />
+      <style>{`
+        @keyframes klayGhostLoading {
+          from {
+            background-color: rgba(227, 232, 235, 0.45);
+          }
+          to {
+            background-color: #e3e8eb;
+          }
+        }
+        @keyframes klayGhostBar {
+          from { transform: scaleX(0); }
+          to { transform: scaleX(1); }
+        }
+        .klay-ghost-block {
+          animation: klayGhostLoading 800ms ease-in-out infinite alternate;
+          background-color: rgba(227, 232, 235, 0.45);
+          border-radius: 0.45rem;
+        }
+      `}</style>
+
+      {/* DESKTOP: Clean white page with #e3e8eb staggered ghost-loading wave */}
+      <div className="hidden md:flex h-full w-full items-center justify-center px-10">
+        <div className="w-full max-w-3xl space-y-6">
+          {/* Header ghost */}
           <div className="space-y-3">
-            <div className="h-10 w-2/3 rounded-lg bg-white/10" />
-            <div className="h-10 w-1/2 rounded-lg bg-white/10" />
+            <div className="klay-ghost-block h-3 w-28" style={{ animationDelay: '0ms' }} />
+            <div className="klay-ghost-block h-8 w-80" style={{ animationDelay: '200ms' }} />
           </div>
-          <div className="h-4 w-96 rounded bg-white/5" />
-          <div className="grid grid-cols-3 gap-6 pt-8">
-            <div className="h-44 rounded-xl border border-white/10 bg-white/[0.04]" />
-            <div className="h-44 rounded-xl border border-white/10 bg-white/[0.04]" />
-            <div className="h-44 rounded-xl border border-white/10 bg-white/[0.04]" />
-          </div>
-        </div>
-        <div className="mx-auto h-[2px] w-48 overflow-hidden rounded-full bg-white/10">
-          <div className="h-full w-full origin-left bg-[#22C55E] animate-[klayGhostBar_520ms_cubic-bezier(0.37,0,0.63,1)_forwards]" />
+
+          {/* Bordered ghost table matching #e3e8eb specification */}
+          <table className="w-full border-separate border-spacing-0">
+            <tbody>
+              {GHOST_ROWS.map((row, idx) => {
+                const isFirst = idx === 0;
+                const isLast = idx === GHOST_ROWS.length - 1;
+                const borderTop = isFirst ? 'border-t' : '';
+                const tl = isFirst ? 'rounded-tl-[0.6rem]' : '';
+                const tr = isFirst ? 'rounded-tr-[0.6rem]' : '';
+                const bl = isLast ? 'rounded-bl-[0.6rem]' : '';
+                const br = isLast ? 'rounded-br-[0.6rem]' : '';
+                return (
+                  <tr key={idx}>
+                    <td
+                      className={`w-14 border-b border-l border-[#e3e8eb] px-4 py-3.5 ${borderTop} ${tl} ${bl}`}
+                    >
+                      <div
+                        className="klay-ghost-block h-8 w-8 rounded-full"
+                        style={{ animationDelay: `${row.delayA}ms` }}
+                      />
+                    </td>
+                    <td className={`border-b border-[#e3e8eb] px-4 py-3.5 ${borderTop}`}>
+                      <div
+                        className={`klay-ghost-block h-3.5 ${row.wA}`}
+                        style={{ animationDelay: `${row.delayB}ms` }}
+                      />
+                      <div
+                        className={`klay-ghost-block mt-2 h-2.5 ${row.wB}`}
+                        style={{ animationDelay: `${row.delayC}ms` }}
+                      />
+                    </td>
+                    <td className={`border-b border-[#e3e8eb] px-4 py-3.5 ${borderTop}`}>
+                      <div
+                        className="klay-ghost-block h-3 w-20 ml-auto"
+                        style={{ animationDelay: `${row.delayB}ms` }}
+                      />
+                    </td>
+                    <td
+                      className={`w-20 border-b border-r border-[#e3e8eb] px-4 py-3.5 text-center ${borderTop} ${tr} ${br}`}
+                    >
+                      <div
+                        className="klay-ghost-block h-3 w-10 mx-auto"
+                        style={{ animationDelay: `${row.delayC}ms` }}
+                      />
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       </div>
 
-      {/* MOBILE: Compact Centered Mini Main Dubai Skyline Loader */}
-      <div className="flex md:hidden h-full w-full items-center justify-center px-6">
-        <div className="w-64 rounded-2xl border border-white/15 bg-[#061626]/95 px-5 py-4 shadow-[0_20px_50px_rgba(0,0,0,0.55)] backdrop-blur-md">
-          <p className="text-center font-mono text-[9px] tracking-[0.24em] uppercase text-[#22C55E] mb-2">
+      {/* MOBILE: Proper full white page with centered mini Dubai skyline loader */}
+      <div className="flex md:hidden h-full w-full flex-col items-center justify-center bg-white px-8">
+        <div className="w-full max-w-[260px] text-center">
+          <p className="font-mono text-[10px] tracking-[0.24em] uppercase text-[#16A34A] mb-3">
             INCORPORATING IN DUBAI
           </p>
           <svg
             viewBox="0 0 1440 360"
-            className="w-full h-16 block"
+            className="w-full h-20 block"
             preserveAspectRatio="xMidYMax meet"
             aria-hidden="true"
           >
             <path
               d="M 16 346 L 1424 346"
               fill="none"
-              stroke="rgba(251,251,251,0.3)"
+              stroke="rgba(12,45,72,0.22)"
               strokeWidth="4"
             />
             <path
@@ -70,7 +141,7 @@ export function RouteLoaderVisual({ exiting = false }: { exiting?: boolean }) {
                  M 1148 346 L 1148 164 L 1222 164 L 1222 346
                  M 1258 346 L 1258 226 L 1286 226 L 1286 206 L 1336 206 L 1336 226 L 1364 226 L 1364 346"
               fill="none"
-              stroke="#FBFBFB"
+              stroke="#0C2D48"
               strokeWidth="6"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -78,29 +149,22 @@ export function RouteLoaderVisual({ exiting = false }: { exiting?: boolean }) {
             <path
               d="M 720 88 L 720 346 M 350 66 L 350 346 M 1164 182 L 1206 182 L 1206 346 L 1164 346 Z"
               fill="none"
-              stroke="#22C55E"
+              stroke="#16A34A"
               strokeWidth="4.5"
               strokeLinecap="round"
             />
           </svg>
-          <div className="mt-2.5 h-[2px] w-full overflow-hidden rounded-full bg-white/10">
-            <div className="h-full w-full origin-left bg-[#22C55E] animate-[klayGhostBar_520ms_cubic-bezier(0.37,0,0.63,1)_forwards]" />
+          <div className="mt-3 h-[2px] w-full overflow-hidden rounded-full bg-[#e3e8eb]">
+            <div className="h-full w-full origin-left bg-[#16A34A] animate-[klayGhostBar_650ms_cubic-bezier(0.37,0,0.63,1)_forwards]" />
           </div>
         </div>
       </div>
-
-      <style>{`
-        @keyframes klayGhostBar {
-          from { transform: scaleX(0); }
-          to { transform: scaleX(1); }
-        }
-      `}</style>
     </div>
   );
 }
 
 /**
- * Triggers a smooth per-page transition loader:
+ * Triggers a smooth per-page loader:
  * - Skips initial homepage mount (handled by `DubaiSkylineLoader`)
  * - Skips SSR, `/admin`, and `prefers-reduced-motion: reduce`
  */
