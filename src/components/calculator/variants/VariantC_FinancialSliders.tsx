@@ -98,21 +98,9 @@ export function VariantC_FinancialSliders() {
           <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#0C2D48] text-white">
             <Sliders className="w-4 h-4 text-[#22C55E]" />
           </span>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-[11px] font-semibold tracking-wider uppercase text-[#16A34A]">
-                VARIANT C · FINANCIAL SLIDERS &amp; MATRIX
-              </span>
-              {goldenVisaEligible && (
-                <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 font-mono text-[10px] font-semibold border border-amber-500/20">
-                  <Award className="w-3 h-3 text-amber-600" /> Golden Visa Track
-                </span>
-              )}
-            </div>
-            <h2 className="text-xl sm:text-2xl font-heading font-semibold text-[#0C2D48] tracking-tight">
-              Dynamic Financial Modeling Simulator
-            </h2>
-          </div>
+          <h2 className="text-xl sm:text-2xl font-heading font-semibold text-[#0C2D48] tracking-tight">
+            Cost Calculator
+          </h2>
         </div>
 
         {/* Currency Switcher */}
