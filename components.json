@@ -19,6 +19,7 @@
   },
   "registries": {
     "@componentry": "https://componentry.fun/r/{name}.json",
-    "@spaceui": "https://www.spaceui.one/r/{name}.json"
+    "@spaceui": "https://www.spaceui.one/r/{name}.json",
+    "@smoothui": "https://smoothui.dev/r/{name}.json"
   }
 }
